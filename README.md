@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Meeting Assistant
 
 Projeto interno do ATA AI.
@@ -61,3 +62,7 @@ and `/api/v1/manager/**` allows `MANAGER` or `ADMIN`.
 
 Use HTTPS in every non-local environment. Store refresh tokens securely on
 clients, and rotate the JWT signing secret through a managed secret store.
+=======
+# AI-MEETING-ASSISTANT
+Backend em Java 21 e Spring Boot 3 para uma plataforma SaaS de automação de atas de reunião, com autenticação JWT e arquitetura preparada para PostgreSQL, Azure e integração com OpenAI via LangChain4j.
+>>>>>>> 22d2a63341cf251feb4b1e15fb0936370b026bd7
