@@ -14,6 +14,10 @@ Permitir que equipes corporativas transformem transcricoes de reunioes em atas c
 
 O primeiro uso sera um piloto controlado com uma unica equipe. A expansao para outras equipes dependera de evidencias de valor, qualidade, seguranca, privacidade e capacidade operacional. O business case e as metas propostas estao em [business-case-piloto.md](./business-case-piloto.md).
 
+## Fases do produto
+
+O roadmap possui quatro fases: **Fase 1 - MVP (em andamento)**, **Fase 2 - Escala interna**, **Fase 3 - Produto SaaS** e **Fase 4 - Enterprise**. A Fase 1 usa Spring Boot, PostgreSQL, Blob Storage, OpenAI e Entra ID; busca vetorial, dashboards complexos, microservicos e Service Bus ficam fora do MVP. O detalhamento e os gates estao em [roadmap.md](./roadmap.md).
+
 ## Problema e objetivos
 
 O problema operacional ainda precisa ser validado com usuarios; a hipotese e que redacao, revisao, distribuicao e recuperacao de atas gerem esforco e dificultem rastreabilidade de decisoes e acoes.

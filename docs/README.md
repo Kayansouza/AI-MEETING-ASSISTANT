@@ -15,14 +15,14 @@ Atualizado em: 26/11/2026
 - [Prompts de IA para atas](./prompts-ia.md)
 - [Historias de usuario](./historias.md)
 - [Backlog priorizado](./backlog.md)
-- [Roadmap de 6 meses](./roadmap.md)
+- [Roadmap de 4 fases e cronograma de 6 meses da Fase 1](./roadmap.md)
 - [Regras de negocio](./regras-de-negocio.md)
 - [Decisoes do projeto](./decisoes.md)
 - [Feedback e validacoes](./feedback.md)
 
 ## Estado atual
 
-O desenvolvimento atual entrega o fluxo basico de identidade e autenticacao. Os demais contextos estao previstos na arquitetura, mas ainda nao possuem endpoints ou casos de uso implementados.
+**Fase atual do produto: Fase 1 - MVP (em andamento).** O desenvolvimento atual entrega o fluxo basico de identidade e autenticacao. A Fase 1 visa um piloto com uma equipe; Blob Storage, OpenAI e Entra ID ainda precisam ser integrados. Os demais contextos estao previstos na arquitetura, mas ainda nao possuem endpoints ou casos de uso implementados.
 
 | Capacidade | Estado |
 | --- | --- |

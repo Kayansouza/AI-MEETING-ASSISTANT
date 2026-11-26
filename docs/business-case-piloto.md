@@ -144,18 +144,20 @@ Cadastro, login, renovação de sessão e validação de JWT agora aceitam somen
 Princípios do fluxo:
 
 - A conta só acessa a automação depois de cumprir a verificação de e-mail definida.
-- A transcrição e a ata são acessíveis somente a usuários autorizados da equipe piloto.
+- A transcrição e a ata são acessíveis somente a usuários autorizados da única equipe piloto.
 - O rascunho da IA é explicitamente identificado como não aprovado.
 - Falhas de processamento são visíveis, sem revelar dados sensíveis.
 - A aprovação é uma ação humana rastreável.
-- A expansão para novas equipes exige isolamento por equipe/tenant validado.
+- Antes da expansão para outras equipes, o isolamento entre equipes/tenants deve ser implementado e validado.
 
 ## 10. Escopo do MVP do piloto
 
 ### Incluído
 
-- Cadastro exclusivamente com domínio corporativo `telefonica.com`, política de senha e verificação por e-mail já registradas nos requisitos.
-- Acesso à equipe piloto e autorização mínima necessária para seus dados.
+- Backend Spring Boot e PostgreSQL.
+- Autenticação corporativa por Microsoft Entra ID, condicionada à decisão sobre como substituir ou coexistir com a autenticação local e a confirmação de e-mail já requisitadas.
+- Azure Blob Storage para transcrições e OpenAI para geração de rascunhos, sujeitos à aprovação de privacidade, segurança e configuração.
+- Piloto limitado a uma equipe, com autorização que impeça outros usuários de acessar seus dados.
 - Cadastro e consulta de reuniões.
 - Submissão segura de transcrição e estado de processamento.
 - Geração de rascunho de ata com resumo, decisões e itens de ação estruturados.
@@ -168,11 +170,18 @@ Princípios do fluxo:
 ### Fora do MVP, salvo decisão explícita
 
 - Disponibilização para toda a empresa ou cadastro aberto.
-- Busca semântica corporativa e indexação ampla.
+- Busca vetorial e `pgvector`.
+- Dashboards complexos.
+- Microserviços, Azure Service Bus e múltiplos workers.
+- Auditoria completa e notificações pelo Microsoft Teams.
+- Redis, API Management, billing, planos e quotas SaaS.
+- RLS obrigatório e banco dedicado por cliente.
+- Azure OpenAI e retenção configurável por cliente.
 - Integrações com calendários, videoconferência ou sistemas corporativos não aprovadas.
 - Publicação automática de ata sem revisão humana.
-- SLA empresarial, alta disponibilidade multi-região ou isolamento dedicado por cliente.
-- Painel analítico avançado e relatórios executivos além das métricas do piloto.
+- SLA empresarial e alta disponibilidade multi-região.
+
+O cronograma e a distinção de escopo entre as quatro fases estão em [roadmap.md](./roadmap.md). As tecnologias da Fase 1 são a direção informada pelo Product Owner; Blob Storage, OpenAI e Entra ID ainda não estão confirmados como implementados no repositório.
 
 ## 11. Métricas de sucesso do piloto
 
@@ -225,7 +234,7 @@ Os IDs detalhados e estados oficiais permanecem no [backlog priorizado](./backlo
 | P0 | Fechar decisões de código, e-mail e transição de contas existentes | NXT-033, NXT-037 | Regras de verificação e transição definidas |
 | P0 | Implementar confirmação de e-mail antes do acesso | REQ-AUTH-008; NXT-034 | Apenas conta corporativa verificada acessa automação |
 | P0 | Validar autenticação com Postman e estado seguro no banco | REQ-AUTH-009; NXT-035 | Cenários positivos e negativos passam |
-| P0 | Definir equipe piloto e permissões/isolamento | NXT-002, NXT-010, NXT-011 | Dados visíveis somente aos membros autorizados |
+| P0 | Definir equipe piloto e autorização mínima | NXT-002, NXT-010, NXT-011 | Dados visíveis somente aos membros da equipe autorizada; testes entre equipes são gate antes da Fase 2 |
 | P0 | Criar e consultar reunião | HIS-MEETING-002 | Reunião e participantes vinculados ao escopo piloto |
 | P0 | Enviar transcrição e acompanhar processamento | HIS-MEETING-001, REQ-MEETING-002 | Upload privado, validação, estado e falha recuperável |
 | P0 | Gerar rascunho estruturado com evidências | REQ-MINUTES-001, REQ-MINUTES-002 | Resultado validado e identificável como rascunho |
@@ -257,6 +266,8 @@ O registro oficial permanece em [decisoes.md](./decisoes.md). Complementos deste
 | DEC-013 | Metas numéricas da tabela de sucesso são candidatas e devem ser aprovadas após linha de base | Proposta, não aprovada |
 | DEC-014 | Roadmap de seis meses é relativo e condicionado a capacidade, decisões e gates | Proposta, não compromisso |
 | DEC-015 | Fluxo operacional AS-IS descrito é hipótese até entrevistas com a equipe | Pendente de validação |
+| DEC-016 | Adotar quatro fases; Fase 1 é o estágio atual | Direção informada pelo Product Owner |
+| DEC-017 | Usar Entra ID na Fase 1 e reconciliar com autenticação local/verificação de e-mail | Tecnologia indicada; desenho de identidade pendente |
 
 Decisões de infraestrutura, provedor de IA, consentimento, retenção, amostra mínima e critérios finais de expansão continuam sujeitas a aprovação e aos processos internos pertinentes.
 

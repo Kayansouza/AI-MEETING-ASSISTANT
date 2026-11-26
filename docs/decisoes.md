@@ -4,7 +4,7 @@
 
 Status: Aceita.
 
-O produto sera iniciado como monolito modular por contexto de negocio. O deploy podera separar API e worker usando a mesma base de codigo.
+Na Fase 1, manter a aplicacao como um unico monolito modular por contexto de negocio, sem microservicos. A separacao de API e workers e avaliada a partir da Fase 2, conforme a necessidade de escala.
 
 Consequencia:
 
@@ -40,7 +40,7 @@ Dados transacionais sao persistidos no PostgreSQL. Arquivos extensos ficam em ar
 
 Status: Proposta arquitetural.
 
-Container Apps, PostgreSQL Flexible Server, Blob Storage, Service Bus, Key Vault e Application Insights compoem o desenho operacional previsto.
+O desenho operacional historico cita Container Apps, PostgreSQL Flexible Server, Blob Storage, Service Bus, Key Vault e Application Insights. A separacao por fase esta em [roadmap.md](./roadmap.md): Service Bus fica na Fase 2; Container Apps, Key Vault e Application Insights ainda requerem decisao especifica.
 
 Os itens externos nao devem ser considerados implementados apenas por aparecerem nesta decisao.
 
@@ -105,3 +105,20 @@ O roadmap em meses relativos depende de capacidade de equipe, decisoes de produt
 Status: Pendente de validacao com a equipe piloto.
 
 O fluxo operacional atual descrito em [business-case-piloto.md](./business-case-piloto.md) e somente uma hipotese de descoberta; entrevistas e observacao do trabalho real devem confirma-lo ou substitui-lo antes de usar os dados como linha de base.
+
+## DEC-016 - Roadmap do produto em quatro fases
+
+Status: Direcao informada pelo Product Owner.
+
+1. **Fase 1 - MVP (em andamento):** Spring Boot, PostgreSQL, Blob Storage, OpenAI e Entra ID; sem busca vetorial, dashboards complexos, microservicos, Service Bus ou multiplos workers.
+2. **Fase 2 - Escala interna:** Service Bus, multiplos workers, auditoria completa e notificacoes Teams.
+3. **Fase 3 - Produto SaaS:** pgvector, Redis, API Management, billing, planos e quotas.
+4. **Fase 4 - Enterprise:** RLS obrigatorio, banco dedicado por cliente, Azure OpenAI, compliance LGPD e retencao configuravel.
+
+A Fase 1 comeca com uma unica equipe piloto. A expansao depende dos gates registrados no [roadmap](./roadmap.md).
+
+## DEC-017 - Microsoft Entra ID na Fase 1
+
+Status: Tecnologia indicada; desenho de identidade pendente.
+
+Microsoft Entra ID integra o escopo da Fase 1, mas ainda e necessario decidir como ele substitui ou coexiste com login local, senha e verificacao por codigo de e-mail. A integracao nao esta confirmada como implementada no repositorio.

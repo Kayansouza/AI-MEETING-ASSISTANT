@@ -73,11 +73,11 @@ flowchart TD
 
 Não foram encontrados casos de uso ou endpoints funcionais para tenants, organizações, reuniões, participantes, upload de transcrições, fila, worker, geração de atas, revisão, aprovação, exportação, dashboard, busca ou auditoria de negócio. Os diretórios desses contextos são estrutura de projeto, não evidência de capacidade entregue.
 
-Também não foram confirmadas dependências ou configuração executável no repositório para Azure, OpenAI, LangChain4j, Microsoft Entra ID, Blob Storage, Service Bus, Key Vault ou Application Insights. Trate essas opções como hipóteses até aprovação e validação técnica.
+O código atual ainda não contém integrações executáveis com Blob Storage, OpenAI ou Microsoft Entra ID. Esses três componentes fazem parte da direção informada para a Fase 1, mas sua implementação continua pendente. Service Bus e múltiplos workers pertencem à Fase 2; não fazem parte do MVP.
 
-## Arquitetura alvo proposta para análise
+## Arquitetura da Fase 1 proposta para análise
 
-O diagrama a seguir é uma hipótese de destino baseada nos materiais de arquitetura existentes. As integrações externas e o worker não devem ser interpretados como implementados ou aprovados.
+O MVP deve permanecer em um único monólito modular Spring Boot, sem microserviços. O processamento de IA permanece dentro da aplicação nesta fase; o mecanismo de execução ainda precisa de definição técnica. O diagrama não representa componentes já implementados.
 
 <!-- mermaid-checked: no \n, no em-dash/en-dash, no {} in labels, subgraphs are id["label"], arrows are -->|"label"|, all subgraphs closed by end, ids unique -->
 ```mermaid
@@ -85,46 +85,42 @@ flowchart TD
     subgraph TargetUsers["Usuarios"]
         TargetClient["Cliente ATA AI"]
     end
-    subgraph TargetRuntime["Aplicacao proposta"]
+    subgraph TargetRuntime["Fase 1 monolito modular"]
         TargetApi["API Spring Boot"]
-        TargetQueueWorker["Worker de processamento"]
-        TargetAiPort["Porta de geracao de atas"]
+        TargetProcessing["Processamento no mesmo monolito"]
+        TargetAiPort["Porta para OpenAI"]
     end
-    subgraph TargetPersistence["Dados propostos"]
+    subgraph TargetPersistence["Persistencia da Fase 1"]
         TargetDb[("PostgreSQL")]
-        TargetBlob[("Armazenamento privado de arquivos")]
-        TargetBus[("Fila duravel")]
+        TargetBlob[("Azure Blob Storage")]
     end
-    subgraph TargetServices["Servicos externos a validar"]
-        TargetModel["Provedor de IA"]
-        TargetSecrets["Gestao de segredos"]
-        TargetTelemetry["Telemetria e alertas"]
+    subgraph TargetIdentity["Identidade da Fase 1"]
+        TargetEntra["Microsoft Entra ID"]
+    end
+    subgraph TargetServices["IA externa"]
+        TargetModel["OpenAI"]
     end
 
     TargetClient -->|"HTTPS e API"| TargetApi
-    TargetApi -->|"dados de negocio e outbox"| TargetDb
+    TargetEntra -->|"identidade corporativa"| TargetApi
+    TargetApi -->|"dados de negocio"| TargetDb
     TargetApi -->|"upload autorizado"| TargetBlob
-    TargetDb -->|"publicacao confiavel de eventos"| TargetBus
-    TargetBus -->|"trabalho idempotente"| TargetQueueWorker
-    TargetQueueWorker -->|"leitura de transcricao"| TargetBlob
-    TargetQueueWorker -->|"estado e resultado"| TargetDb
-    TargetQueueWorker -->|"solicitacao validada"| TargetAiPort
+    TargetApi -->|"solicita processamento"| TargetProcessing
+    TargetProcessing -->|"le transcricao"| TargetBlob
+    TargetProcessing -->|"grava estado e resultado"| TargetDb
+    TargetProcessing -->|"solicitacao validada"| TargetAiPort
     TargetAiPort -->|"geracao estruturada"| TargetModel
-    TargetApi -.->|"credenciais gerenciadas"| TargetSecrets
-    TargetQueueWorker -.->|"credenciais gerenciadas"| TargetSecrets
-    TargetApi -.->|"logs metricas e traces"| TargetTelemetry
-    TargetQueueWorker -.->|"logs metricas e traces"| TargetTelemetry
 ```
 
 ### Princípios recomendados
 
-1. Manter monólito modular até que escala, autonomia de equipe ou requisitos operacionais justifiquem separação de deploy.
-2. Isolar dados por tenant em toda autorização, persistência, armazenamento, mensageria, busca e exportação.
-3. Persistir solicitação e evento de saída na mesma transação; processar filas com idempotência, retries limitados e recuperação operacional.
-4. Manter provedor de IA atrás de uma porta da aplicação; validar schema, limites e evidências antes de persistir qualquer resultado.
+1. Na Fase 1, manter um único monólito modular; não criar microserviços.
+2. Na Fase 1, limitar o acesso aos dados à única equipe piloto. Implementar isolamento ampliado entre equipes antes da expansão da Fase 2.
+3. Não adicionar Service Bus ou múltiplos workers ao MVP; avaliar esses componentes na Fase 2.
+4. Manter OpenAI atrás de uma porta da aplicação; validar schema, limites e evidências antes de persistir resultados.
 5. Tratar texto de transcrição como dado não confiável e não incluí-lo em logs de aplicação.
 6. Exigir revisão humana antes de considerar uma ata aprovada ou definitiva.
-7. Preferir serviços gerenciados somente após validar requisitos, custos, região, privacidade e responsabilidade operacional.
+7. Proteger segredos e revisar privacidade/custos antes de habilitar serviços externos.
 
 ## Relações de componentes atuais
 
@@ -182,36 +178,36 @@ flowchart LR
 
 ## Próximos passos propostos
 
-Os itens abaixo cobrem o caminho do estado atual até o fluxo principal do produto. As dependências indicam a ordem lógica sugerida; trabalho de implementação só deve começar após as decisões de produto relevantes serem aprovadas.
+Os itens abaixo cobrem o caminho do estado atual até o fluxo principal do produto. Eles são etapas de trabalho detalhadas, não as quatro fases estratégicas do produto. O roadmap oficial está em [roadmap.md](./roadmap.md); a Fase 1 - MVP está em andamento. As dependências indicam a ordem lógica sugerida; trabalho de implementação só deve começar após as decisões de produto relevantes serem aprovadas.
 
-### Fase 0 - Decisões de produto e arquitetura
+### Etapa A - Decisões de produto e arquitetura
 
 | ID | Prioridade | Próximo passo | Decisão ou resultado esperado | Bloqueia |
 | --- | --- | --- | --- | --- |
 | NXT-001 | P0 | Confirmar público e modelo de acesso | Confirmado: somente e-mail corporativo do domínio exato `telefonica.com` (ex.: `YamiSukehiro@telefonica.com`), senha com regra de complexidade e verificação por código antes do acesso. Ainda definir administração e ciclo de vida da conta | Identidade, tenant e UX |
-| NXT-002 | P0 | Definir organização e isolamento | O que é tenant, como usuários pertencem a organizações, convites, múltiplas organizações e papel por escopo | Reuniões, dados e autorização |
+| NXT-002 | P0 | Definir acesso da equipe piloto | Identificar membros autorizados, administrador e regras de acesso aos dados da única equipe; preparar requisitos de expansão interna para Fase 2 | Reuniões, dados e autorização |
 | NXT-003 | P0 | Definir entrada de transcrição | Origem, formatos, idiomas, limites de tamanho/duração e tratamento de arquivos inválidos | Upload e processamento |
 | NXT-004 | P0 | Definir política de dados | Consentimento, retenção, exclusão, região, acesso de operadores e uso de dados por provedores externos | Armazenamento e IA |
 | NXT-005 | P0 | Definir conteúdo e qualidade da ata | Campos obrigatórios, decisões, riscos, ações, responsáveis, datas, evidência, confiança e regras para informação ausente | Schema da IA e revisão |
 | NXT-006 | P0 | Definir revisão e publicação | Quem revisa/aprova, estados, permissões, comentários, versionamento e condições de exportação | Fluxo de atas |
-| NXT-007 | P1 | Aprovar plataforma e integrações | Provedor de identidade, nuvem, fila, armazenamento, IA, regiões e estratégia de segredos | Desenho de infraestrutura |
+| NXT-007 | P1 | Preparar stack tecnológica da Fase 1 | Confirmar ambientes, credenciais e configuração de Spring Boot, PostgreSQL, Blob Storage, OpenAI e Entra ID; Service Bus fica para Fase 2 | Desenho de infraestrutura |
 | NXT-008 | P1 | Definir não funcionais do primeiro release | Disponibilidade, latência, volume, quotas, orçamento por tenant, objetivos de recuperação e alertas | Capacidade e operação |
 
-### Fase 1 - Fundamentos de identidade e segurança
+### Etapa B - Fundamentos de identidade e segurança
 
 | ID | Prioridade | Próximo passo | Critério de conclusão | Dependências |
 | --- | --- | --- | --- | --- |
 | NXT-009 | P0 | Formalizar autenticação e provisionamento | Cadastro corporativo, política de senha e verificação de e-mail alinhados com administração e identidade escolhida | NXT-001, NXT-007 |
-| NXT-010 | P0 | Modelar tenant, associação e autorização | Recursos pertencem a tenant; a associação e o papel são verificados no servidor em cada operação | NXT-002 |
-| NXT-011 | P0 | Definir e testar isolamento de dados | Leituras, escritas e recursos não cruzam tenants; testes negativos cobrem acessos indevidos | NXT-010 |
-| NXT-012 | P1 | Definir auditoria e correlação | Eventos sensíveis têm ator, tenant, recurso, horário, resultado e correlation ID, sem conteúdo de transcrição | NXT-004, NXT-008 |
+| NXT-010 | P0 | Implementar autorização da equipe piloto | A identidade e a associação à equipe autorizam cada operação sobre reuniões, transcrições e atas | NXT-002 |
+| NXT-011 | P0 | Testar acesso aos dados do piloto | Testes negativos comprovam que usuários não autorizados não acessam recursos da equipe; ampliar matriz cross-team antes da Fase 2 | NXT-010 |
+| NXT-012 | P1 | Definir auditoria mínima e correlação | Registrar eventos necessários ao piloto sem conteúdo de transcrição; auditoria completa fica para Fase 2 | NXT-004, NXT-008 |
 | NXT-033 | P0 | Fechar regras de verificação e e-mail | Definir formato do código, tentativas, limite de reenvio, efeito de novo código, armazenamento seguro, falhas de entrega, provedor de e-mail e caracteres especiais aceitos para senha | NXT-001, NXT-007 |
 | NXT-034 | P0 | Implementar elegibilidade e verificação de conta | Cadastro aceita somente domínio exato `telefonica.com`, valida senha, envia e confirma código com validade de 5 min, reenvio após 30 s e bloqueio de acesso antes da confirmação | NXT-009, NXT-033 |
 | NXT-035 | P0 | Validar cadastro e verificação via API e banco | Cenários Postman aprovados; SQL confirma estado de verificação e prazos sem revelar senha ou código | NXT-034 |
 | NXT-036 | P0 | Resolver limite máximo de senha | Definir e documentar comportamento para senhas acima de 72 bytes, mantendo compatibilidade e sem truncamento silencioso | NXT-009 |
 | NXT-037 | P0 | Definir transição das contas existentes | Decidir estado de usuários já cadastrados e validade ou revogação de sessões ativas ao exigir verificação | NXT-004, NXT-009 |
 
-### Fase 2 - Reuniões e captura de transcrições
+### Etapa C - Reuniões e captura de transcrições
 
 | ID | Prioridade | Próximo passo | Critério de conclusão | Dependências |
 | --- | --- | --- | --- | --- |
@@ -221,18 +217,18 @@ Os itens abaixo cobrem o caminho do estado atual até o fluxo principal do produ
 | NXT-016 | P0 | Implementar submissão de transcrição | Arquivo privado, metadados vinculados à reunião e tenant, validação e falhas explícitas | NXT-014, NXT-015 |
 | NXT-017 | P0 | Definir estados e idempotência do processamento | Requisições repetidas não criam jobs duplicados; estados e transições são recuperáveis | NXT-008, NXT-016 |
 
-### Fase 3 - Geração assistida por IA
+### Etapa D - Geração assistida por IA
 
 | ID | Prioridade | Próximo passo | Critério de conclusão | Dependências |
 | --- | --- | --- | --- | --- |
 | NXT-018 | P0 | Aprovar contrato de geração e avaliação | Schema de saída e conjunto de exemplos/avaliação correspondem a NXT-005 | NXT-005 |
-| NXT-019 | P0 | Definir entrega confiável de jobs | Outbox, fila escolhida, consumidor idempotente e transições documentadas | NXT-007, NXT-017 |
+| NXT-019 | P1 | Projetar processamento distribuído para Fase 2 | Definir Service Bus, outbox, múltiplos workers, idempotência e recuperação antes da escala interna; não bloquear o MVP com microserviços | NXT-007, NXT-017 |
 | NXT-020 | P0 | Integrar provedor por porta de aplicação | Provedor/configuração aprovados; segredos protegidos; timeout e limites documentados | NXT-007, NXT-018 |
 | NXT-021 | P0 | Validar resultados e evidências | Saída inválida não é publicada; cada item cita evidência ou fica sinalizado para revisão | NXT-018, NXT-020 |
 | NXT-022 | P1 | Definir retry, dead-letter e replay | Erros transitórios têm retry limitado; falhas permanentes são visíveis e recuperáveis | NXT-019, NXT-020 |
-| NXT-023 | P1 | Implementar quotas e controle de custo | Limites por tenant e alertas; falha de quota tem comportamento compreensível | NXT-008, NXT-020 |
+| NXT-023 | P1 | Medir custo do piloto e planejar quotas SaaS | Medir custo por reunião na Fase 1; quotas por tenant e billing ficam para Fase 3 | NXT-008, NXT-020 |
 
-### Fase 4 - Revisão, aprovação e entrega
+### Etapa E - Revisão, aprovação e entrega
 
 | ID | Prioridade | Próximo passo | Critério de conclusão | Dependências |
 | --- | --- | --- | --- | --- |
@@ -241,15 +237,16 @@ Os itens abaixo cobrem o caminho do estado atual até o fluxo principal do produ
 | NXT-026 | P0 | Implementar edição e versionamento | Alterações criam versão rastreável; não sobrescrevem silenciosamente versões anteriores | NXT-024, NXT-025 |
 | NXT-027 | P1 | Implementar aprovação e exportação | Aprovação autorizada e exportação respeitam tenant, retenção e auditoria | NXT-004, NXT-012, NXT-026 |
 
-### Fase 5 - Operação e evolução
+### Etapa F - Operação e evolução
 
 | ID | Prioridade | Próximo passo | Critério de conclusão | Dependências |
 | --- | --- | --- | --- | --- |
-| NXT-028 | P1 | Definir telemetria operacional | Métricas e alertas para falhas, latência, fila, custos e saúde do banco, sem dados sensíveis | NXT-008, NXT-019 |
-| NXT-029 | P1 | Definir painel inicial | Indicadores e usuários do painel aprovados; consultas respeitam tenant | NXT-008, NXT-012 |
-| NXT-030 | P2 | Avaliar busca em atas | Busca textual primeiro; busca vetorial somente com caso de uso, controles de privacidade e custo aprovados | NXT-004, NXT-027 |
+| NXT-028 | P1 | Definir telemetria operacional do MVP | Métricas e alertas para falhas, latência, processamento, custos e saúde do banco, sem dados sensíveis | NXT-008, NXT-020 |
+| NXT-029 | P2 | Avaliar dashboards avançados | Dashboards complexos não fazem parte da Fase 1; definir necessidade em fase posterior | NXT-008, NXT-012 |
+| NXT-030 | P2 | Avaliar busca vetorial na Fase 3 | `pgvector` somente na Fase 3, após caso de uso, controles de privacidade e custo aprovados | NXT-004, NXT-027 |
 | NXT-031 | P2 | Avaliar exportação e retenção avançadas | Formatos, expiração, exclusão e requisitos regulatórios validados com usuários | NXT-004, NXT-027 |
-| NXT-032 | P2 | Avaliar isolamento dedicado | Só avançar se clientes, regulação, escala ou residência de dados justificarem o custo operacional | NXT-002, NXT-008 |
+| NXT-032 | P2 | Avaliar isolamento Enterprise | RLS obrigatório e banco dedicado por cliente pertencem à Fase 4 | NXT-002, NXT-008 |
+| NXT-038 | P0 | Resolver integração Entra ID e autenticação atual | Definir se Entra ID substitui ou coexiste com login local, senha e confirmação de e-mail antes de construir o fluxo da Fase 1 | NXT-001, NXT-007 |
 
 ### Trabalho transversal obrigatório por entrega
 

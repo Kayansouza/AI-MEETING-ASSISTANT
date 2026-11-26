@@ -1,6 +1,6 @@
 # Architecture Diagram
 
-Este documento descreve a arquitetura alvo proposta para a plataforma SaaS. O repositório contém Spring Boot 3 com Java 21 e os contextos iniciais; a autenticação e a persistência de identidade em PostgreSQL estão implementadas, enquanto mensageria, armazenamento de transcrições e integração com IA continuam como componentes propostos.
+Este documento descreve uma arquitetura alvo de evolucao, nao a arquitetura minima da Fase 1. O roadmap oficial define a Fase 1 como monolito modular Spring Boot, PostgreSQL, Blob Storage, OpenAI e Entra ID, sem microservicos, Service Bus ou multiplos workers. Os componentes de mensageria/worker mostrados abaixo pertencem a evolucao posterior, principalmente a Fase 2. O repositorio contem Spring Boot 3 com Java 21; confirme o estado atual das integracoes no [documento de arquitetura e proximos passos](../../../../../docs/arquitetura-e-proximos-passos.md).
 
 ## Application Architecture
 

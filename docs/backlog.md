@@ -19,13 +19,14 @@
 | ID | Item | Estado | Proxima tarefa |
 | --- | --- | --- | --- |
 | BL-AUTH-002 | Exigencia de e-mail corporativo e politica de senha | Concluido | Cadastro/login restritos ao dominio exato `telefonica.com`; senha validada sem truncamento |
-| BL-AUTH-003 | Verificacao de e-mail antes do acesso | Nao iniciado | Definir pendencias do codigo e implementar envio, expiracao de 5 min, reenvio apos 30 s e confirmacao |
+| BL-AUTH-003 | Verificacao de e-mail antes do acesso | Nao iniciado | Implementar confirmacao antes de liberar acesso; alinhar o fluxo ao desenho Entra ID/local aprovado em DEC-017 |
 | BL-AUTH-004 | Teste de cadastro e verificacao | Nao iniciado | Validar cenarios da API com Postman e estado persistido via SQL sem consultar segredos |
 | BL-AUTH-005 | Limite maximo de senha compatível com BCrypt | Concluido | Rejeitar acima de 72 bytes UTF-8 no cadastro e impedir comparacao truncada no login |
-| BL-001 | Governanca de tenant | Nao iniciado | Definir modelo de tenant, claims e isolamento |
+| BL-001 | Autorizacao da equipe piloto | Nao iniciado | Restringir reuniões e transcrições aos membros autorizados da única equipe piloto; validar antes do uso |
+| BL-AUTH-006 | Integrar Microsoft Entra ID | Nao iniciado | Resolver DEC-017 e NXT-038; integrar login corporativo mantendo regras de domínio e acesso aprovadas |
 | BL-002 | Reunioes e participantes | Nao iniciado | Definir contratos e casos de uso |
-| BL-003 | Upload seguro de transcricao | Nao iniciado | Definir limite, formato, armazenamento e auditoria |
-| BL-004 | Processamento assincrono por IA | Nao iniciado | Definir contrato, fila, outbox e estados |
+| BL-003 | Upload seguro de transcricao no Blob Storage | Nao iniciado | Definir limite e formato; armazenar objeto privado com metadados e autorização |
+| BL-004 | Geracao de rascunho com OpenAI no MVP | Nao iniciado | Definir contrato e validação; processar sem microserviços, Service Bus ou múltiplos workers |
 | BL-005 | Validacao estruturada da resposta da IA | Nao iniciado | Definir schema e limites de confiabilidade |
 | BL-006 | Revisao e versionamento de atas | Nao iniciado | Definir entidade, transicoes e criterios de aprovacao |
 | BL-QA-001 | Cobrir desativacao e alteracao de papel com JWT ja emitido | Aguardando decisao | Definir janela de revogacao e testar token preexistente apos desativacao/rebaixamento |
@@ -40,11 +41,14 @@
 
 | ID | Item | Estado | Proxima tarefa |
 | --- | --- | --- | --- |
-| BL-007 | Auditoria de eventos sensiveis | Nao iniciado | Catalogar eventos e campos obrigatorios |
+| BL-007 | Auditoria completa | Planejado para Fase 2 | Catalogar eventos e campos obrigatorios; manter apenas trilha operacional mínima no MVP |
 | BL-008 | Observabilidade e rastreabilidade | Parcial | Definir correlation ID, logs, metricas e alertas |
 | BL-009 | Gestao de quotas e custos de IA | Nao iniciado | Definir limites por tenant e modelo |
 | BL-010 | Recuperacao de processamentos falhos | Nao iniciado | Definir retry, dead-letter e replay manual |
-| BL-011 | Dashboard operacional | Nao iniciado | Definir indicadores do primeiro release |
+| BL-011 | Dashboard operacional | Planejado após MVP | Definir necessidade e indicadores; dashboards complexos fora da Fase 1 |
+| BL-015 | Escalar para multiplas equipes internas | Planejado para Fase 2 | Implementar associação e isolamento entre equipes antes de ampliar acesso além do piloto |
+| BL-018 | Adicionar Service Bus e multiplos workers | Planejado para Fase 2 | Substituir ou complementar processamento do monolito quando a escala interna for aprovada |
+| BL-019 | Notificacoes por Microsoft Teams | Planejado para Fase 2 | Definir eventos, destinatarios e preferencias para notificacoes internas |
 | BL-QA-004 | Definir e testar limites contra abuso nos endpoints publicos | Aguardando decisao | Aprovar limites para cadastro, login, refresh e envio de codigo; validar brute force, rajadas e respostas sem enumeracao |
 | BL-QA-005 | Aplicar gate de regressao de QA ao piloto | Nao iniciado | Rastrear criterios da matriz, resultados por ambiente, skips, evidencias e aprovacao de seguranca antes do release |
 
@@ -52,9 +56,11 @@
 
 | ID | Item | Estado | Proxima tarefa |
 | --- | --- | --- | --- |
-| BL-012 | Busca textual e semantica | Nao iniciado | Validar necessidade e privacidade |
-| BL-013 | Isolamento dedicado por cliente regulado | Nao iniciado | Avaliar custo e regras de residencia |
+| BL-012 | Busca vetorial com pgvector | Planejado para Fase 3 | Validar necessidade, privacidade e custo; sem busca vetorial nas Fases 1 e 2 |
+| BL-013 | Isolamento dedicado por cliente regulado | Planejado para Fase 4 | Avaliar custo e regras de residencia |
 | BL-014 | Exportacao avancada | Nao iniciado | Definir formatos e templates |
+| BL-016 | Redis, API Management, billing, planos e quotas SaaS | Planejado para Fase 3 | Detalhar apenas quando iniciar a evolução para Produto SaaS |
+| BL-017 | RLS, Azure OpenAI e retenção configurável | Planejado para Fase 4 | Definir requisitos enterprise, LGPD e isolamento dedicado |
 
 ## Entregue
 
@@ -66,6 +72,10 @@
 
 | Faixa | Itens relacionados | Estado |
 | --- | --- | --- |
+| Fase 1 - MVP | BL-AUTH-003, BL-AUTH-004, BL-AUTH-006, BL-001 a BL-006, BL-QA-001 a BL-QA-005, BL-PILOT-001 a BL-PILOT-004 | Em andamento; piloto de uma equipe |
+| Fase 2 - Escala interna | BL-015, BL-007, BL-010, BL-018, BL-019 | Futuro; Service Bus, múltiplos workers, auditoria completa e Teams |
+| Fase 3 - Produto SaaS | BL-012, BL-016, BL-009 | Futuro; pgvector, Redis, API Management, billing, planos e quotas |
+| Fase 4 - Enterprise | BL-013, BL-017 | Futuro; RLS, banco dedicado, Azure OpenAI, LGPD e retenção configurável |
 | Decisões de produto e arquitetura | NXT-001 a NXT-008 | Aguardando análise |
 | Identidade, tenant e segurança | NXT-009 a NXT-012 e NXT-033 a NXT-037 | Cadastro/verificação detalhados; implementação e decisões pendentes |
 | Reuniões e transcrições | NXT-013 a NXT-017 | Planejado |

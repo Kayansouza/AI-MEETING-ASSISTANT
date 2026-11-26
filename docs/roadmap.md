@@ -1,24 +1,97 @@
-# Roadmap de 6 Meses
+# Roadmap do ATA AI
 
-> Proposta relativa, contada a partir da aprovacao do plano e da disponibilidade da equipe. Nao representa compromisso de prazo. Dependencias e criterios de conclusao estao em [Arquitetura e Próximos Passos](./arquitetura-e-proximos-passos.md); objetivo, métricas e gates do piloto estão em [Business Case e Plano de Piloto](./business-case-piloto.md).
+> **Fase atual: Fase 1 - MVP (em andamento).** As fases abaixo representam a direção de produto informada pelo Product Owner. A agenda de seis meses é uma proposta relativa para construir e avaliar a Fase 1, não um compromisso de prazo.
+
+## Fase 1 - MVP
+
+**Objetivo:** validar a automação de atas em um piloto com uma única equipe, preservando revisão humana e segurança básica.
+
+**Tecnologias e componentes previstos:**
+
+- Spring Boot.
+- PostgreSQL.
+- Azure Blob Storage.
+- OpenAI.
+- Microsoft Entra ID.
+
+**Inclui no MVP:**
+
+- Autenticação corporativa e controle de acesso para a equipe piloto.
+- Cadastro e acompanhamento de reuniões.
+- Upload privado de transcrições e armazenamento de metadados.
+- Geração de rascunhos de atas com decisões, itens de ação e evidências.
+- Revisão, correção, versionamento e aprovação humana.
+- Exportação controlada de atas aprovadas, se o formato for aprovado para o piloto.
+- Observabilidade mínima, tratamento de falhas e medição de qualidade/custo.
+
+**Fora do escopo da Fase 1:**
+
+- Busca vetorial.
+- Dashboards complexos.
+- Microserviços.
+- Service Bus e múltiplos workers.
+- Auditoria completa e notificações pelo Teams.
+- Billing, planos e quotas SaaS.
+- Redis, API Management e banco dedicado por cliente.
+- RLS obrigatório e configuração de retenção por cliente.
+
+**Situação:** em andamento. O backend atual contém identidade local com Spring Boot e PostgreSQL; Blob Storage, OpenAI e Entra ID ainda precisam ser integrados. A decisão de como Entra ID se relaciona com o login local, senha e verificação por e-mail também está pendente.
+
+## Fase 2 - Escala interna
+
+**Objetivo:** ampliar a solução para outras equipes da empresa depois que o piloto demonstrar segurança, qualidade e valor.
+
+**Entregas previstas:**
+
+- Azure Service Bus.
+- Múltiplos workers de processamento.
+- Auditoria completa.
+- Notificações pelo Microsoft Teams.
+- Preparação operacional para aumento de equipes e volume.
+
+**Entrada:** gate de saída do piloto aprovado; testes de isolamento, suporte, capacidade, custo e qualidade aceitos.
+
+## Fase 3 - Produto SaaS
+
+**Objetivo:** preparar a plataforma para atender múltiplos clientes como produto.
+
+**Entregas previstas:**
+
+- `pgvector` para busca vetorial.
+- Redis.
+- API Management.
+- Billing e planos.
+- Quotas.
+- Modelo de onboarding e operação comercial.
+
+## Fase 4 - Enterprise
+
+**Objetivo:** atender requisitos avançados de isolamento, governança e compliance corporativo.
+
+**Entregas previstas:**
+
+- RLS obrigatório.
+- Banco dedicado por cliente quando aplicável.
+- Azure OpenAI.
+- Compliance com LGPD e processos de governança associados.
+- Retenção configurável.
+
+## Cronograma indicativo de seis meses para a Fase 1
+
+Os meses contam a partir da aprovação do plano e da disponibilidade da equipe. Confirmar capacidade, dependências e marcos com o sponsor antes de assumir datas.
 
 | Período | Foco | Entregas propostas | Gate / critério de saída |
 | --- | --- | --- | --- |
-| Mês 1 | Descoberta e decisões | Confirmar equipe piloto; entrevistar usuários; mapear fluxo AS-IS real; estabelecer linha de base; fechar requisitos do MVP, privacidade, domínio/e-mail, critérios de sucesso e decisões técnicas necessárias | Sponsor e Product Owner aprovam escopo, equipe, métricas, dados permitidos e critérios de saída |
-| Mês 2 | Fundação segura | Completar cadastro corporativo, política de senha e verificação de e-mail; definir autorização/isolamento da equipe; preparar testes Postman/SQL e controles de segredo | Fluxos de acesso e testes passam; revisão de segurança aprova os controles mínimos do piloto |
-| Mês 3 | Reuniões e captura | Implementar criação/consulta de reuniões e participantes; upload controlado de transcrição; metadados, validação, estado e autorização | Testes comprovam que somente usuários autorizados acessam reuniões/transcrições; falhas são observáveis |
-| Mês 4 | Processamento e rascunho | Implementar submissão idempotente, processamento assíncrono, integração de IA aprovada, saída estruturada e evidências; configurar limites e tratamento de falha | Casos de avaliação passam rubrica de qualidade; nenhum rascunho inválido é apresentado como ata aprovada |
-| Mês 5 | Revisão e prontidão | Implementar revisão, correção, versionamento, aprovação e exportação autorizada; adicionar auditoria e telemetria; formar usuários e executar testes de ponta a ponta | Product Owner, equipe piloto, segurança/privacidade e operação aprovam prontidão e plano de suporte |
-| Mês 6 | Piloto assistido e decisão | Executar piloto em uma única equipe; medir adoção, tempo, qualidade, custo, falhas e feedback; corrigir defeitos críticos; apresentar avaliação | Decidir formalmente expandir, estender, corrigir e repetir ou interromper; expansão não ocorre sem gates de qualidade e segurança |
+| Mês 1 | Descoberta e decisões | Confirmar equipe piloto; mapear fluxo AS-IS; estabelecer linha de base; fechar requisitos, privacidade, identidade e critérios de sucesso | Sponsor e Product Owner aprovam escopo, equipe, métricas e dados permitidos |
+| Mês 2 | Fundação da Fase 1 | Completar autenticação corporativa com Entra ID segundo o desenho aprovado; fechar acesso da equipe piloto; preparar banco, Blob Storage e validações | Login e autorização aprovados; revisão de segurança aceita controles mínimos |
+| Mês 3 | Reuniões e captura | Criar/consultar reuniões; implementar upload privado de transcrições, metadados e estados | Testes comprovam acesso autorizado e tratamento observável de falhas |
+| Mês 4 | Geração com OpenAI | Integrar OpenAI; gerar rascunho estruturado com evidências; validar resultados e limites de custo | Casos de avaliação passam a rubrica; resultado não validado não é apresentado como ata |
+| Mês 5 | Revisão e prontidão | Implementar revisão, correção, versões, aprovação e exportação acordada; instrumentar telemetria e suporte | Product Owner, equipe piloto, segurança/privacidade e operação aprovam prontidão |
+| Mês 6 | Piloto e decisão | Executar piloto com uma equipe; medir adoção, tempo, qualidade, custo, falhas e feedback | Decidir expandir para Fase 2, estender/corrigir o piloto ou interromper |
 
-## Premissas de planejamento
+## Regras de transição
 
-- O piloto começa após aprovação do escopo e disponibilidade dos responsáveis.
-- A arquitetura de nuvem, e-mail e IA ainda requer validação; atrasos nessas decisões alteram o cronograma.
-- A duração e volume do piloto devem ser definidos no primeiro mês com o sponsor; não há dados suficientes para fixar uma amostra agora.
-- Capacidades de busca semântica, integrações corporativas adicionais e alta disponibilidade avançada ficam fora do caminho crítico do MVP, salvo decisão explícita.
-- Se a equipe ou dependências não couberem no período, preservar os gates e rever prazo/escopo, não reduzir controles de segurança ou avaliação.
-
-## Evolução após o piloto
-
-A expansão para outras equipes é uma etapa posterior, condicionada ao gate do mês 6. Antes de cada nova equipe, validar onboarding, permissões e isolamento, suporte, capacidade, quotas/custos e requisitos específicos de dados.
+- Não iniciar a expansão interna da Fase 2 sem avaliar os gates do piloto.
+- Não antecipar componentes de fases posteriores sem aprovação explícita e justificativa de produto.
+- Se prazo ou capacidade forem insuficientes, renegociar cronograma/escopo; não remover revisão humana, controles mínimos de acesso ou avaliação de privacidade.
+- A arquitetura geral e a lista detalhada de tarefas estão em [Arquitetura e Próximos Passos](./arquitetura-e-proximos-passos.md); critérios do piloto estão em [Business Case e Plano de Piloto](./business-case-piloto.md).
