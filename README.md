@@ -1,12 +1,13 @@
-<<<<<<< HEAD
 # Meeting Assistant
 
 Projeto interno do ATA AI.
 
 ## Documentacao do produto
 
-A documentacao oficial de requisitos, backlog, roadmap, regras de negocio,
-historias e decisoes esta em [docs/README.md](docs/README.md).
+A documentacao do produto, incluindo requisitos, backlog, roadmap, regras de
+negocio, historias e decisoes, esta em [docs/README.md](docs/README.md).
+O plano de arquitetura e proximos passos esta em
+[docs/arquitetura-e-proximos-passos.md](docs/arquitetura-e-proximos-passos.md).
 
 Backend for a SaaS platform that automates corporate meeting minutes.
 
@@ -45,6 +46,27 @@ when needed. Flyway applies the database migrations at startup.
 mvn spring-boot:run
 ```
 
+## CI/CD
+
+O workflow em `.github/workflows/ci-cd.yml` executa `mvn clean verify` em
+pull requests, pushes e execuções manuais. Após sucesso na branch `main`, o
+artefato é publicado automaticamente no Azure App Service do ambiente GitHub
+`dev`, usando autenticação OIDC em vez de uma publish profile armazenada.
+
+Para habilitar o deploy, configure no ambiente GitHub `dev` as variáveis
+`AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`,
+`AZURE_RESOURCE_GROUP` e `AZURE_WEBAPP_NAME`. Configure uma credencial
+federada para `repo:<OWNER>/<REPO>:environment:dev` e conceda à identidade
+permissão de deploy somente no escopo necessário do App Service.
+
+O App Service deve usar Linux e Java 21. Configure `DB_URL`, `DB_USERNAME`,
+`DB_PASSWORD` e `JWT_SECRET` nas configurações da aplicação; mantenha valores
+secretos no Azure Key Vault (preferencialmente por referências do App Service),
+não em variáveis do workflow. O PostgreSQL deve aceitar conexões da aplicação
+com TLS e regras de rede restritas. Este pipeline provisiona/deploya somente
+DEV; HML e PROD devem usar ambientes GitHub separados, identidades OIDC e
+aprovações de proteção antes de habilitar deploy.
+
 ## Authentication
 
 - `POST /api/v1/auth/register` creates a `USER` account only.
@@ -62,7 +84,3 @@ and `/api/v1/manager/**` allows `MANAGER` or `ADMIN`.
 
 Use HTTPS in every non-local environment. Store refresh tokens securely on
 clients, and rotate the JWT signing secret through a managed secret store.
-=======
-# AI-MEETING-ASSISTANT
-Backend em Java 21 e Spring Boot 3 para uma plataforma SaaS de automação de atas de reunião, com autenticação JWT e arquitetura preparada para PostgreSQL, Azure e integração com OpenAI via LangChain4j.
->>>>>>> 22d2a63341cf251feb4b1e15fb0936370b026bd7

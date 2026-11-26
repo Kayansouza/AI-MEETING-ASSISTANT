@@ -2,9 +2,9 @@
 
 ## Requisitos implementados
 
-### REQ-AUTH-001 - Cadastro publico
+### REQ-AUTH-001 - Cadastro de conta (comportamento atual)
 
-O sistema deve permitir o cadastro publico com e-mail e senha.
+A implementacao atual permite criar uma conta por meio do endpoint de cadastro com e-mail e senha.
 
 Regras:
 
@@ -17,7 +17,7 @@ Estado: Implementado.
 
 ### REQ-AUTH-002 - Login
 
-O sistema deve autenticar e-mail e senha e retornar tokens de acesso e renovacao.
+A implementacao atual autentica e-mail e senha e retorna tokens de acesso e renovacao. O requisito de verificar o e-mail antes de liberar o acesso esta especificado separadamente em REQ-AUTH-008 e ainda nao foi implementado.
 
 Regras:
 
@@ -60,10 +60,62 @@ Regras:
 
 Estado: Implementado.
 
+> Os requisitos de cadastro seguro abaixo representam o comportamento desejado. O fluxo atualmente implementado ainda nao valida o dominio corporativo, a complexidade definida da senha ou a confirmacao de e-mail.
+
+### REQ-AUTH-006 - Restringir cadastro a e-mail corporativo
+
+O sistema deve permitir o cadastro para usuarios com e-mail do dominio corporativo informado: `@telefonica`.
+
+Regras:
+
+- E-mails de outros dominios devem ser rejeitados no cadastro.
+- O dominio deve ser comparado de forma segura, sem aceitar apenas uma substring coincidente.
+
+Estado: Planejado.
+
+### REQ-AUTH-007 - Exigir senha com complexidade minima
+
+O sistema deve exigir senha com pelo menos 8 caracteres, incluindo ao menos uma letra maiuscula, uma letra minuscula, um numero e um caractere especial.
+
+O requisito informado define um minimo, mas nao define um maximo. A implementacao atual rejeita senhas acima de 72 bytes por uma limitacao do fluxo BCrypt; o comportamento para senhas mais longas deve ser decidido antes da entrega, sem truncamento silencioso.
+
+Estado: Planejado.
+
+### REQ-AUTH-008 - Confirmar e-mail antes de liberar acesso
+
+O sistema deve enviar um codigo de verificacao ao e-mail corporativo informado e exigir sua confirmacao antes de liberar o acesso a automacao.
+
+Regras confirmadas:
+
+- O codigo expira 5 minutos apos o envio.
+- Um novo envio pode ser solicitado depois de 30 segundos.
+- Conta sem e-mail confirmado nao pode autenticar nem acessar a automacao.
+
+Ainda precisa ser definido: tamanho/formato do codigo, limite de tentativas, limite de reenvios, comportamento para codigo anterior apos reenvio, armazenamento seguro do codigo, comportamento quando o envio de e-mail falhar e tratamento de contas/sessoes existentes na ativacao da regra.
+
+Estado: Planejado.
+
+### REQ-AUTH-009 - Validar fluxo da API com Postman e SQL
+
+O fluxo de cadastro e verificacao deve ser validado por chamadas de API no Postman e consultas SQL ao banco para conferir o estado persistido da conta.
+
+Regras:
+
+- Validar cadastro permitido e rejeicoes de dominio e senha.
+- Validar envio, prazo de validade, reenvio e confirmacao do codigo.
+- Validar que conta nao confirmada nao consegue autenticar.
+- Consultas SQL devem verificar estado e metadados sem expor senha, codigo ou segredo.
+
+Estado: Planejado.
+
 ## Requisitos planejados
 
 | ID | Requisito | Prioridade |
 | --- | --- | --- |
+| REQ-AUTH-006 | Restringir cadastro ao dominio corporativo `@telefonica` | P0 |
+| REQ-AUTH-007 | Exigir senha de pelo menos 8 caracteres com maiuscula, minuscula, numero e caractere especial | P0 |
+| REQ-AUTH-008 | Confirmar e-mail com codigo de 5 minutos e intervalo de reenvio de 30 segundos antes do acesso | P0 |
+| REQ-AUTH-009 | Validar fluxo de cadastro e verificacao via Postman e SQL | P0 |
 | REQ-TENANT-001 | Vincular usuarios e recursos a tenants | P0 |
 | REQ-MEETING-001 | Criar reunioes e participantes | P0 |
 | REQ-MEETING-002 | Receber transcricoes por upload seguro | P0 |

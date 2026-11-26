@@ -2,15 +2,18 @@
 
 > Projeto interno. Esta pasta e a fonte oficial de requisitos, backlog, decisoes e roadmap.
 
-Atualizado em: 25/11/2026
+Atualizado em: 26/11/2026
 
 ## Documentos
 
 - [Visao do produto](./produto.md)
+- [Business case e plano de piloto](./business-case-piloto.md)
+- [Arquitetura e proximos passos para analise](./arquitetura-e-proximos-passos.md)
+- [Arquitetura das novas funcionalidades de acesso](./arquitetura-novas-features-acesso.md)
 - [Requisitos](./requisitos.md)
 - [Historias de usuario](./historias.md)
 - [Backlog priorizado](./backlog.md)
-- [Roadmap](./roadmap.md)
+- [Roadmap de 6 meses](./roadmap.md)
 - [Regras de negocio](./regras-de-negocio.md)
 - [Decisoes do projeto](./decisoes.md)
 - [Feedback e validacoes](./feedback.md)

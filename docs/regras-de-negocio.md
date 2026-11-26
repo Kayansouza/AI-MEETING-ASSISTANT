@@ -8,6 +8,16 @@
 4. Contas administrativas devem ser provisionadas por processo interno controlado.
 5. Senhas sao processadas pelo BCrypt com fator de custo 12.
 
+## Cadastro e verificacao de e-mail
+
+1. O cadastro da automacao aceita somente o dominio corporativo informado: `@telefonica`.
+2. A senha deve ter pelo menos 8 caracteres e incluir maiuscula, minuscula, numero e caractere especial.
+3. O cadastro inicia com verificacao pendente; somente apos confirmar o codigo o usuario pode acessar a automacao.
+4. O codigo enviado ao e-mail expira em 5 minutos.
+5. O usuario pode solicitar novo codigo depois de 30 segundos do envio anterior.
+6. Tamanho/formato do codigo, limite de tentativas, limite de reenvios, invalidacao de codigos anteriores, armazenamento seguro, regra para subdominios do dominio e tratamento de contas/sessoes existentes ainda precisam de decisao.
+7. A regra de senha informada nao define tamanho maximo; a implementacao atual rejeita valores acima de 72 bytes e isso precisa ser resolvido sem truncamento silencioso.
+
 ## JWT e refresh token
 
 1. Access token vale por 15 minutos.

@@ -8,6 +8,24 @@ ATA AI
 
 Automatizar a producao de atas corporativas a partir de transcricoes de reunioes, preservando rastreabilidade das evidencias e permitindo revisao humana antes da aprovacao.
 
+## Product Vision
+
+Permitir que equipes corporativas transformem transcricoes de reunioes em atas consistentes, rastreaveis e revisaveis, reduzindo trabalho manual sem retirar do usuario a decisao final sobre o conteudo.
+
+O primeiro uso sera um piloto controlado com uma unica equipe. A expansao para outras equipes dependera de evidencias de valor, qualidade, seguranca, privacidade e capacidade operacional. O business case e as metas propostas estao em [business-case-piloto.md](./business-case-piloto.md).
+
+## Problema e objetivos
+
+O problema operacional ainda precisa ser validado com usuarios; a hipotese e que redacao, revisao, distribuicao e recuperacao de atas gerem esforco e dificultem rastreabilidade de decisoes e acoes.
+
+Objetivos:
+
+1. Medir se a geracao assistida reduz tempo ponta a ponta sem aumentar erros ou retrabalho.
+2. Produzir rascunhos estruturados com evidencias revisaveis.
+3. Manter revisao humana e historico de versoes.
+4. Restringir dados e acesso a usuarios autorizados da equipe piloto.
+5. Usar resultados do piloto para decidir a expansao.
+
 ## Usuarios prioritarios
 
 - Usuarios corporativos que participam de reunioes.

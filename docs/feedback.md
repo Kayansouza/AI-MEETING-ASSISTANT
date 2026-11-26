@@ -1,5 +1,19 @@
 # Feedback e Validacoes
 
+## FB-004 - Restricao de acesso e verificacao de usuario
+
+Origem: solicitacao do usuario, 26/11/2026.
+
+Feedback e requisitos informados:
+
+- O acesso a automacao deve exigir e-mail corporativo `@telefonica`.
+- A senha deve ter pelo menos 8 caracteres, com maiuscula, minuscula, numero e caractere especial.
+- O usuario deve confirmar um codigo recebido por e-mail antes de acessar.
+- O codigo expira em 5 minutos e o reenvio fica disponivel apos 30 segundos.
+- A API sera validada com Postman e SQL.
+
+Acao: registrados nos requisitos, historias, regras de negocio e backlog. Detalhes de protecao contra tentativas e reenvios excessivos ainda precisam ser definidos.
+
 ## FB-001 - Seguranca da sessao
 
 Origem: validacao tecnica interna.
