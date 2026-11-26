@@ -1,5 +1,6 @@
 package com.meetingassistant.config;
 
+import com.meetingassistant.identity.domain.CorporateEmailPolicy;
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import com.nimbusds.jose.proc.SecurityContext;
 import org.springframework.context.annotation.Bean;
@@ -45,8 +46,15 @@ public class JwtConfiguration {
                 ? OAuth2TokenValidatorResult.success()
                 : OAuth2TokenValidatorResult.failure(
                         new OAuth2Error("invalid_token", "Invalid token audience", null));
+        OAuth2TokenValidator<Jwt> corporateEmailValidator = jwt ->
+                CorporateEmailPolicy.accepts(jwt.getSubject())
+                        ? OAuth2TokenValidatorResult.success()
+                        : OAuth2TokenValidatorResult.failure(
+                                new OAuth2Error("invalid_token", "Invalid token subject", null));
         decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(
-                JwtValidators.createDefaultWithIssuer(properties.issuer()), audienceValidator));
+                JwtValidators.createDefaultWithIssuer(properties.issuer()),
+                audienceValidator,
+                corporateEmailValidator));
         return decoder;
     }
 

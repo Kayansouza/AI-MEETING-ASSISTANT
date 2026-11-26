@@ -2,6 +2,7 @@ package com.meetingassistant.identity.application;
 
 import com.meetingassistant.config.JwtProperties;
 import com.meetingassistant.identity.adapter.in.web.dto.AuthResponse;
+import com.meetingassistant.identity.adapter.in.web.dto.LoginRequest;
 import com.meetingassistant.identity.adapter.in.web.dto.RegisterRequest;
 import com.meetingassistant.identity.application.port.out.AccessTokenIssuer;
 import com.meetingassistant.identity.application.port.out.RefreshSessionRepository;
@@ -34,10 +35,12 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -78,20 +81,67 @@ class AuthServiceTest {
 
     @Test
     void registerNormalizesEmailAndAlwaysAssignsUserRole() {
-        when(users.existsByEmail("person@example.com")).thenReturn(false);
-        when(passwordEncoder.encode("correct horse battery staple"))
+        when(users.existsByEmail("person@telefonica.com")).thenReturn(false);
+        when(passwordEncoder.encode("Aa1!xxxx"))
                 .thenReturn("$2a$12$encoded-password-hash");
         when(users.save(any(AccountUser.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        var response = authService.register(new RegisterRequest(" Person@Example.com ",
-                "correct horse battery staple"));
+        var response = authService.register(new RegisterRequest(" Person@Telefonica.com ",
+                "Aa1!xxxx"));
 
         ArgumentCaptor<AccountUser> userCaptor = ArgumentCaptor.forClass(AccountUser.class);
         verify(users).save(userCaptor.capture());
-        assertEquals("person@example.com", userCaptor.getValue().email());
+        assertEquals("person@telefonica.com", userCaptor.getValue().email());
         assertEquals(AccountRole.USER, userCaptor.getValue().role());
         assertEquals("$2a$12$encoded-password-hash", userCaptor.getValue().passwordHash());
-        assertEquals("person@example.com", response.email());
+        assertEquals("person@telefonica.com", response.email());
+    }
+
+    @Test
+    void registrationRejectsOtherDomainsAndTheirSubdomains() {
+        assertThrows(InvalidCorporateEmailException.class,
+                () -> authService.register(new RegisterRequest("person@example.com", "Correct-Horse-123")));
+        assertThrows(InvalidCorporateEmailException.class,
+                () -> authService.register(new RegisterRequest("person@sub.telefonica.com", "Correct-Horse-123")));
+    }
+
+    @Test
+    void registrationRejectsPasswordsMissingComplexityOrMinimumLength() {
+        assertThrows(PasswordPolicyViolationException.class,
+                () -> authService.register(new RegisterRequest("person@telefonica.com", "lowercase1!")));
+        assertThrows(PasswordPolicyViolationException.class,
+                () -> authService.register(new RegisterRequest("person@telefonica.com", "Aa1!xyz")));
+    }
+
+    @Test
+    void registrationRejectsPasswordsOverBcryptUtf8ByteLimitWithoutEncoding() {
+        String password = "Aa1!" + "é".repeat(35);
+
+        assertThrows(PasswordTooLongException.class,
+                () -> authService.register(new RegisterRequest("person@telefonica.com", password)));
+        verify(passwordEncoder, org.mockito.Mockito.never()).encode(any());
+    }
+
+    @Test
+    void registrationAcceptsPasswordAtBcryptUtf8ByteLimit() {
+        String password = "Aa1!" + "x".repeat(68);
+        when(users.existsByEmail("person@telefonica.com")).thenReturn(false);
+        when(passwordEncoder.encode(password)).thenReturn("$2a$12$encoded-password-hash");
+        when(users.save(any(AccountUser.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        authService.register(new RegisterRequest("person@telefonica.com", password));
+
+        verify(passwordEncoder).encode(password);
+    }
+
+    @Test
+    void loginRejectsOverLimitPasswordBeforeBcryptCanTruncateIt() {
+        String password = "Aa1!" + "x".repeat(69);
+
+        assertThrows(InvalidCredentialsException.class,
+                () -> authService.login(new LoginRequest("person@telefonica.com", password)));
+
+        verify(authenticationManager, never()).authenticate(any());
     }
 
     @Test
@@ -101,7 +151,7 @@ class AuthServiceTest {
         String oldHash = hash(oldToken);
         UUID userId = UUID.randomUUID();
         UUID familyId = UUID.randomUUID();
-        AccountUser user = new AccountUser(userId, "person@example.com", "bcrypt-hash",
+        AccountUser user = new AccountUser(userId, "person@telefonica.com", "bcrypt-hash",
                 AccountRole.MANAGER, true, NOW.minusSeconds(60));
         RefreshSession activeSession = new RefreshSession(UUID.randomUUID(), userId, oldHash, familyId,
                 NOW.minusSeconds(10), NOW.plusSeconds(3600), null);
@@ -134,6 +184,24 @@ class AuthServiceTest {
 
         org.junit.jupiter.api.Assertions.assertThrows(
                 InvalidRefreshTokenException.class, () -> authService.refresh(oldToken));
+
+        verify(refreshSessions).revokeFamily(eq(familyId), eq(NOW));
+    }
+
+    @Test
+    void refreshRejectsAndRevokesSessionsForNonCorporateAccounts() throws Exception {
+        stubTransactionManager();
+        String oldToken = "non-corporate-refresh-token";
+        UUID userId = UUID.randomUUID();
+        UUID familyId = UUID.randomUUID();
+        AccountUser user = new AccountUser(userId, "person@example.com", "bcrypt-hash",
+                AccountRole.USER, true, NOW.minusSeconds(60));
+        RefreshSession session = new RefreshSession(UUID.randomUUID(), userId, hash(oldToken), familyId,
+                NOW.minusSeconds(10), NOW.plusSeconds(3600), null);
+        when(refreshSessions.findByTokenHashForUpdate(hash(oldToken))).thenReturn(Optional.of(session));
+        when(users.findById(userId)).thenReturn(Optional.of(user));
+
+        assertThrows(InvalidRefreshTokenException.class, () -> authService.refresh(oldToken));
 
         verify(refreshSessions).revokeFamily(eq(familyId), eq(NOW));
     }

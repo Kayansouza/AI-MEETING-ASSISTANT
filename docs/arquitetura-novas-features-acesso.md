@@ -13,12 +13,12 @@ Adicionar uma etapa de elegibilidade e verificação ao fluxo atual de autentica
 
 | ID | Funcionalidade | Regra definida | Estado |
 | --- | --- | --- | --- |
-| REQ-AUTH-006 | Restringir cadastro por domínio | Aceitar o domínio informado `@telefonica`; regra de subdomínios ainda pendente | Planejado |
-| REQ-AUTH-007 | Validar complexidade da senha | Mínimo de 8 caracteres, com maiúscula, minúscula, número e caractere especial | Planejado |
+| REQ-AUTH-006 | Exigir e-mail corporativo | Aceitar somente endereços cujo domínio seja exatamente `telefonica.com`, como `YamiSukehiro@telefonica.com`; rejeitar outros domínios | Implementado no cadastro e login |
+| REQ-AUTH-007 | Validar complexidade da senha | Mínimo de 8 caracteres, com maiúscula, minúscula, número e caractere especial; rejeitar acima de 72 bytes UTF-8 sem truncar | Implementado |
 | REQ-AUTH-008 | Confirmar e-mail | Código válido por 5 minutos; novo envio após 30 segundos; confirmação obrigatória antes do acesso | Planejado |
 | REQ-AUTH-009 | Validar o fluxo | Usar Postman para chamadas à API e SQL para conferir estado persistido, sem consultar segredos | Planejado |
 
-O fluxo atual não aplica essas regras. Portanto, os itens acima são mudanças a criar, não capacidades já entregues.
+Os requisitos REQ-AUTH-006 e REQ-AUTH-007 foram implementados. A confirmação por e-mail e sua validação operacional continuam pendentes.
 
 ## Visão de fluxo da nova funcionalidade
 
@@ -81,10 +81,10 @@ As tarefas abaixo são somente as relacionadas a estas novas funcionalidades. De
 
 | Ordem | ID | Tarefa | Critério de conclusão |
 | --- | --- | --- | --- |
-| 1 | NXT-033 | Fechar regras de código, domínio e entrega de e-mail | Formato, tentativas, reenvios, códigos anteriores, falha de envio, provedor, domínio/subdomínios e caracteres especiais aceitos definidos |
-| 2 | NXT-036 | Resolver o limite máximo da senha | Decidido o comportamento para valores acima de 72 bytes, sem truncamento silencioso |
+| 1 | NXT-033 | Fechar regras de código e entrega de e-mail | Formato, tentativas, reenvios, códigos anteriores, falha de envio e provedor definidos |
+| 2 | NXT-036 | Resolver o limite máximo da senha | Concluido: rejeitar acima de 72 bytes UTF-8 sem truncar |
 | 3 | NXT-037 | Definir transição de contas existentes | Decidido se contas e sessões atuais precisam de confirmação, revogação ou outra transição |
-| 4 | NXT-034 | Implementar domínio, política de senha e verificação | Cadastro inválido é rejeitado; conta válida fica pendente até confirmação; código expira em 5 min; reenvio só após 30 s |
+| 4 | NXT-034 | Implementar verificação de e-mail | Conta elegível fica pendente até confirmação; código expira em 5 min; reenvio só após 30 s |
 | 5 | NXT-035 | Validar API com Postman e persistência com SQL | Cenários positivos e negativos passam; SQL confirma estado e prazos sem expor senha, código ou segredos |
 
 ## Cenários mínimos de validação
@@ -109,7 +109,7 @@ As tarefas abaixo são somente as relacionadas a estas novas funcionalidades. De
 
 ## Decisões ainda pendentes
 
-- O domínio foi informado como `@telefonica`; confirmar correspondência exata, aliases e aceitação de subdomínios.
+- Aceitar somente o domínio exato `telefonica.com`, sem aliases nem subdomínios; comparar o domínio sem diferenciar maiúsculas de minúsculas.
 - Definir caracteres especiais aceitos e comportamento para senhas acima de 72 bytes.
 - Definir tamanho/formato do código, número máximo de tentativas e reenvios e invalidação após novo envio.
 - Definir armazenamento seguro do código e tratamento de falha/indisponibilidade de e-mail.

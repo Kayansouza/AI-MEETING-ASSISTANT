@@ -10,13 +10,15 @@
 
 ## Cadastro e verificacao de e-mail
 
-1. O cadastro da automacao aceita somente o dominio corporativo informado: `@telefonica`.
-2. A senha deve ter pelo menos 8 caracteres e incluir maiuscula, minuscula, numero e caractere especial.
-3. O cadastro inicia com verificacao pendente; somente apos confirmar o codigo o usuario pode acessar a automacao.
-4. O codigo enviado ao e-mail expira em 5 minutos.
-5. O usuario pode solicitar novo codigo depois de 30 segundos do envio anterior.
-6. Tamanho/formato do codigo, limite de tentativas, limite de reenvios, invalidacao de codigos anteriores, armazenamento seguro, regra para subdominios do dominio e tratamento de contas/sessoes existentes ainda precisam de decisao.
-7. A regra de senha informada nao define tamanho maximo; a implementacao atual rejeita valores acima de 72 bytes e isso precisa ser resolvido sem truncamento silencioso.
+1. O cadastro da automacao aceita exclusivamente enderecos do dominio corporativo exato `telefonica.com`, como `YamiSukehiro@telefonica.com`; outros dominios, aliases e subdominios sao rejeitados.
+2. A comparacao do dominio nao diferencia maiusculas de minusculas.
+3. A senha deve ter pelo menos 8 caracteres e incluir maiuscula, minuscula, numero e caractere especial.
+4. O cadastro inicia com verificacao pendente; somente apos confirmar o codigo o usuario pode acessar a automacao.
+5. O codigo enviado ao e-mail expira em 5 minutos.
+6. O usuario pode solicitar novo codigo depois de 30 segundos do envio anterior.
+7. Tamanho/formato do codigo, limite de tentativas, limite de reenvios, invalidacao de codigos anteriores, armazenamento seguro e tratamento de contas/sessoes existentes ainda precisam de decisao.
+8. A senha deve conter no minimo 8 pontos de codigo Unicode, incluindo ao menos uma letra maiuscula, uma minuscula, um digito e um caractere especial nao branco.
+9. Senhas acima de 72 bytes em UTF-8 sao rejeitadas no cadastro; no login, valores acima do limite recebem erro generico de credenciais invalidas antes da verificacao BCrypt. Nenhuma senha e truncada.
 
 ## JWT e refresh token
 

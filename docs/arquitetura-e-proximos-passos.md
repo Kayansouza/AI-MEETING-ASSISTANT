@@ -188,7 +188,7 @@ Os itens abaixo cobrem o caminho do estado atual até o fluxo principal do produ
 
 | ID | Prioridade | Próximo passo | Decisão ou resultado esperado | Bloqueia |
 | --- | --- | --- | --- | --- |
-| NXT-001 | P0 | Confirmar público e modelo de acesso | Confirmado: e-mail corporativo `@telefonica`, senha com regra de complexidade e verificação por código antes do acesso. Ainda definir usuários externos, administração e ciclo de vida da conta | Identidade, tenant e UX |
+| NXT-001 | P0 | Confirmar público e modelo de acesso | Confirmado: somente e-mail corporativo do domínio exato `telefonica.com` (ex.: `YamiSukehiro@telefonica.com`), senha com regra de complexidade e verificação por código antes do acesso. Ainda definir administração e ciclo de vida da conta | Identidade, tenant e UX |
 | NXT-002 | P0 | Definir organização e isolamento | O que é tenant, como usuários pertencem a organizações, convites, múltiplas organizações e papel por escopo | Reuniões, dados e autorização |
 | NXT-003 | P0 | Definir entrada de transcrição | Origem, formatos, idiomas, limites de tamanho/duração e tratamento de arquivos inválidos | Upload e processamento |
 | NXT-004 | P0 | Definir política de dados | Consentimento, retenção, exclusão, região, acesso de operadores e uso de dados por provedores externos | Armazenamento e IA |
@@ -205,8 +205,8 @@ Os itens abaixo cobrem o caminho do estado atual até o fluxo principal do produ
 | NXT-010 | P0 | Modelar tenant, associação e autorização | Recursos pertencem a tenant; a associação e o papel são verificados no servidor em cada operação | NXT-002 |
 | NXT-011 | P0 | Definir e testar isolamento de dados | Leituras, escritas e recursos não cruzam tenants; testes negativos cobrem acessos indevidos | NXT-010 |
 | NXT-012 | P1 | Definir auditoria e correlação | Eventos sensíveis têm ator, tenant, recurso, horário, resultado e correlation ID, sem conteúdo de transcrição | NXT-004, NXT-008 |
-| NXT-033 | P0 | Fechar regras de verificação e e-mail | Definir formato do código, tentativas, limite de reenvio, efeito de novo código, armazenamento seguro, falhas de entrega, provedor de e-mail e regra para domínio/subdomínios e caracteres especiais aceitos | NXT-001, NXT-007 |
-| NXT-034 | P0 | Implementar elegibilidade e verificação de conta | Cadastro valida `@telefonica` e senha; envia e confirma código com validade de 5 min, reenvio após 30 s e bloqueio de acesso antes da confirmação | NXT-009, NXT-033 |
+| NXT-033 | P0 | Fechar regras de verificação e e-mail | Definir formato do código, tentativas, limite de reenvio, efeito de novo código, armazenamento seguro, falhas de entrega, provedor de e-mail e caracteres especiais aceitos para senha | NXT-001, NXT-007 |
+| NXT-034 | P0 | Implementar elegibilidade e verificação de conta | Cadastro aceita somente domínio exato `telefonica.com`, valida senha, envia e confirma código com validade de 5 min, reenvio após 30 s e bloqueio de acesso antes da confirmação | NXT-009, NXT-033 |
 | NXT-035 | P0 | Validar cadastro e verificação via API e banco | Cenários Postman aprovados; SQL confirma estado de verificação e prazos sem revelar senha ou código | NXT-034 |
 | NXT-036 | P0 | Resolver limite máximo de senha | Definir e documentar comportamento para senhas acima de 72 bytes, mantendo compatibilidade e sem truncamento silencioso | NXT-009 |
 | NXT-037 | P0 | Definir transição das contas existentes | Decidir estado de usuários já cadastrados e validade ou revogação de sessões ativas ao exigir verificação | NXT-004, NXT-009 |

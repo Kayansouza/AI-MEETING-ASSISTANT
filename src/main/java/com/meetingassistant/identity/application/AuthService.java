@@ -11,6 +11,7 @@ import com.meetingassistant.identity.application.port.out.RefreshSessionReposito
 import com.meetingassistant.identity.application.port.out.UserAccountRepository;
 import com.meetingassistant.identity.domain.AccountRole;
 import com.meetingassistant.identity.domain.AccountUser;
+import com.meetingassistant.identity.domain.CorporateEmailPolicy;
 import com.meetingassistant.identity.domain.RefreshSession;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -32,6 +33,7 @@ import java.util.Base64;
 import java.util.HexFormat;
 import java.util.Locale;
 import java.util.UUID;
+import java.util.Arrays;
 
 @Service
 public class AuthService {
@@ -69,8 +71,11 @@ public class AuthService {
 
     @Transactional
     public UserResponse register(RegisterRequest request) {
-        ensureBcryptPasswordLength(request.password());
         String email = normalizeEmail(request.email());
+        if (!CorporateEmailPolicy.accepts(email)) {
+            throw new InvalidCorporateEmailException();
+        }
+        validatePassword(request.password());
         if (users.existsByEmail(email)) {
             throw new EmailAlreadyRegisteredException();
         }
@@ -85,6 +90,9 @@ public class AuthService {
     @Transactional
     public AuthResponse login(LoginRequest request) {
         String email = normalizeEmail(request.email());
+        if (!CorporateEmailPolicy.accepts(email) || exceedsBcryptByteLimit(request.password())) {
+            throw new InvalidCredentialsException();
+        }
         Authentication authentication;
         try {
             authentication = authenticationManager.authenticate(
@@ -138,7 +146,7 @@ public class AuthService {
         AccountUser user = users.findById(current.userId())
                 .filter(AccountUser::enabled)
                 .orElse(null);
-        if (user == null) {
+        if (user == null || !CorporateEmailPolicy.accepts(user.email())) {
             refreshSessions.revokeFamily(current.familyId(), now);
             return new RotationResult(null);
         }
@@ -187,10 +195,34 @@ public class AuthService {
         return email.trim().toLowerCase(Locale.ROOT);
     }
 
-    private static void ensureBcryptPasswordLength(String password) {
-        if (password.getBytes(StandardCharsets.UTF_8).length > 72) {
+    private static void validatePassword(String password) {
+        if (exceedsBcryptByteLimit(password)) {
             throw new PasswordTooLongException();
         }
+        int[] codePoints = password.codePoints().toArray();
+        if (codePoints.length < 8) {
+            throw new PasswordPolicyViolationException("Password must contain at least 8 characters");
+        }
+
+        boolean hasUppercase = Arrays.stream(codePoints).anyMatch(Character::isUpperCase);
+        boolean hasLowercase = Arrays.stream(codePoints).anyMatch(Character::isLowerCase);
+        boolean hasNumber = Arrays.stream(codePoints).anyMatch(Character::isDigit);
+        boolean hasSpecial = Arrays.stream(codePoints).anyMatch(AuthService::isSpecialCharacter);
+        if (!hasUppercase || !hasLowercase || !hasNumber || !hasSpecial) {
+            throw new PasswordPolicyViolationException(
+                    "Password must include an uppercase letter, a lowercase letter, a number, "
+                            + "and a special character");
+        }
+    }
+
+    private static boolean isSpecialCharacter(int codePoint) {
+        return !Character.isLetterOrDigit(codePoint)
+                && !Character.isWhitespace(codePoint)
+                && !Character.isISOControl(codePoint);
+    }
+
+    private static boolean exceedsBcryptByteLimit(String password) {
+        return password.getBytes(StandardCharsets.UTF_8).length > 72;
     }
 
     private static UserResponse toUserResponse(AccountUser user) {

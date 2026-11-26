@@ -11,6 +11,8 @@ Atualizado em: 26/11/2026
 - [Arquitetura e proximos passos para analise](./arquitetura-e-proximos-passos.md)
 - [Arquitetura das novas funcionalidades de acesso](./arquitetura-novas-features-acesso.md)
 - [Requisitos](./requisitos.md)
+- [Análise e matriz de QA](./analise-qa.md)
+- [Prompts de IA para atas](./prompts-ia.md)
 - [Historias de usuario](./historias.md)
 - [Backlog priorizado](./backlog.md)
 - [Roadmap de 6 meses](./roadmap.md)

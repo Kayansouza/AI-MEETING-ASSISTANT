@@ -76,6 +76,11 @@ aprovações de proteção antes de habilitar deploy.
   revokes its entire token family.
 - `POST /api/v1/auth/logout` revokes the supplied refresh token.
 - Send access tokens as `Authorization: Bearer <token>`.
+- Registration and login accept only the exact `telefonica.com` domain
+  (case-insensitive; aliases and subdomains are rejected).
+- New passwords must contain at least 8 characters, including an uppercase
+  letter, a lowercase letter, a number, and a non-whitespace special character.
+  Passwords longer than 72 UTF-8 bytes are rejected; they are never truncated.
 
 The public registration endpoint cannot assign `ADMIN` or `MANAGER`. Provision
 privileged accounts through a controlled administrative process. All other API

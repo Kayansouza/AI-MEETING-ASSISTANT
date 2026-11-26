@@ -6,7 +6,7 @@ Origem: solicitacao do usuario, 26/11/2026.
 
 Feedback e requisitos informados:
 
-- O acesso a automacao deve exigir e-mail corporativo `@telefonica`.
+- O acesso a automacao deve aceitar exclusivamente e-mails do dominio corporativo exato `telefonica.com` (ex.: `YamiSukehiro@telefonica.com`); outros dominios nao sao permitidos.
 - A senha deve ter pelo menos 8 caracteres, com maiuscula, minuscula, numero e caractere especial.
 - O usuario deve confirmar um codigo recebido por e-mail antes de acessar.
 - O codigo expira em 5 minutos e o reenvio fica disponivel apos 30 segundos.

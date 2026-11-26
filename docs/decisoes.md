@@ -58,9 +58,9 @@ A integracao com modelo sera abstraida por uma porta da aplicacao. Respostas ser
 
 ## DEC-008 - Elegibilidade de cadastro
 
-Status: Requisito informado; implementacao pendente.
+Status: Implementado para cadastro, login, renovacao e validacao de JWT; a confirmacao de e-mail continua pendente conforme DEC-009.
 
-O acesso a automacao deve ser restrito a usuarios com e-mail corporativo `@telefonica`. A senha deve conter pelo menos 8 caracteres, incluindo maiuscula, minuscula, numero e caractere especial.
+O acesso a automacao deve ser exclusivo para usuarios com e-mail do dominio corporativo exato `telefonica.com`, como `YamiSukehiro@telefonica.com`. E-mails de outros dominios, aliases e subdominios nao sao aceitos. A comparacao do dominio nao diferencia maiusculas de minusculas. A senha deve conter pelo menos 8 caracteres, incluindo maiuscula, minuscula, numero e caractere especial.
 
 ## DEC-009 - Verificacao de e-mail
 
@@ -78,9 +78,9 @@ Os fluxos devem ser exercitados pelo Postman e o estado persistido deve ser conf
 
 ## DEC-011 - Limite maximo de senha
 
-Status: Pendente de decisao.
+Status: Decidido e implementado.
 
-A regra de senha define minimo de 8 caracteres, mas nao define maximo. O fluxo BCrypt atual rejeita senhas acima de 72 bytes. Definir o comportamento compativel antes de concluir a implementacao, sem truncar a senha silenciosamente.
+Manter BCrypt e rejeitar explicitamente senhas cuja representacao UTF-8 exceda 72 bytes, com erro de validacao no cadastro. Nunca truncar a senha. No login, rejeitar a tentativa com erro generico de credenciais invalidas antes de chamar BCrypt, evitando que um sufixo seja ignorado.
 
 ## DEC-012 - Piloto antes da expansao
 

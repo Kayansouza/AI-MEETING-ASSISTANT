@@ -8,7 +8,7 @@ para acessar o ATA AI.
 
 Criterios de aceite:
 
-- Somente um e-mail do dominio corporativo `@telefonica` pode iniciar o cadastro.
+- Somente um e-mail do dominio corporativo exato `telefonica.com` pode iniciar o cadastro; por exemplo, `YamiSukehiro@telefonica.com`.
 - A senha tem pelo menos 8 caracteres, incluindo maiuscula, minuscula, numero e caractere especial.
 - Uma conta com e-mail novo e criada com papel `USER` em estado pendente de verificacao.
 - O sistema envia um codigo de verificacao ao e-mail cadastrado.

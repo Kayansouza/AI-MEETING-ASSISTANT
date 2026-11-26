@@ -135,7 +135,7 @@ Perguntar à equipe: quem executa cada etapa, quais ferramentas são usadas, qua
 
 `Cliente -> API de autenticação -> cadastro/login/JWT/refresh -> PostgreSQL`
 
-Cadastro corporativo, confirmação de e-mail, reuniões, transcrições, IA, revisão e exportação não foram identificados como capacidades funcionais implementadas no repositório.
+Cadastro, login, renovação de sessão e validação de JWT agora aceitam somente o domínio exato `telefonica.com`. O cadastro valida a política de senha e rejeita valores acima de 72 bytes UTF-8 sem truncamento. A confirmação de e-mail, reuniões, transcrições, IA, revisão e exportação ainda não foram implementadas.
 
 ## 9. Fluxo TO-BE do piloto
 
@@ -154,7 +154,7 @@ Princípios do fluxo:
 
 ### Incluído
 
-- Cadastro corporativo conforme o domínio permitido, política de senha e verificação por e-mail já registradas nos requisitos.
+- Cadastro exclusivamente com domínio corporativo `telefonica.com`, política de senha e verificação por e-mail já registradas nos requisitos.
 - Acesso à equipe piloto e autorização mínima necessária para seus dados.
 - Cadastro e consulta de reuniões.
 - Submissão segura de transcrição e estado de processamento.
@@ -222,8 +222,8 @@ Os IDs detalhados e estados oficiais permanecem no [backlog priorizado](./backlo
 
 | Prioridade | Entrega | Referência existente | Resultado necessário |
 | --- | --- | --- | --- |
-| P0 | Fechar decisões de domínio, senha, código, e-mail e contas existentes | NXT-033, NXT-036, NXT-037 | Regras implementáveis e sem ambiguidades críticas |
-| P0 | Implementar cadastro elegível e confirmação antes do acesso | REQ-AUTH-006 a 008; NXT-034 | Apenas conta corporativa verificada acessa automação |
+| P0 | Fechar decisões de código, e-mail e transição de contas existentes | NXT-033, NXT-037 | Regras de verificação e transição definidas |
+| P0 | Implementar confirmação de e-mail antes do acesso | REQ-AUTH-008; NXT-034 | Apenas conta corporativa verificada acessa automação |
 | P0 | Validar autenticação com Postman e estado seguro no banco | REQ-AUTH-009; NXT-035 | Cenários positivos e negativos passam |
 | P0 | Definir equipe piloto e permissões/isolamento | NXT-002, NXT-010, NXT-011 | Dados visíveis somente aos membros autorizados |
 | P0 | Criar e consultar reunião | HIS-MEETING-002 | Reunião e participantes vinculados ao escopo piloto |

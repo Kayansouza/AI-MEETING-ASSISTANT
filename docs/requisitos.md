@@ -9,9 +9,11 @@ A implementacao atual permite criar uma conta por meio do endpoint de cadastro c
 Regras:
 
 - O e-mail deve ser normalizado antes da persistencia.
+- Somente o dominio exato `telefonica.com` e aceito; a comparacao nao diferencia maiusculas de minusculas.
 - A conta criada recebe exclusivamente o papel `USER`.
 - E-mail duplicado deve ser rejeitado.
-- A senha deve respeitar o limite suportado pelo algoritmo BCrypt.
+- A senha deve ter ao menos 8 caracteres, com maiuscula, minuscula, numero e caractere especial.
+- Senhas acima de 72 bytes UTF-8 devem ser rejeitadas, sem truncamento.
 
 Estado: Implementado.
 
@@ -60,26 +62,28 @@ Regras:
 
 Estado: Implementado.
 
-> Os requisitos de cadastro seguro abaixo representam o comportamento desejado. O fluxo atualmente implementado ainda nao valida o dominio corporativo, a complexidade definida da senha ou a confirmacao de e-mail.
+> O dominio corporativo e a politica de senha estao implementados no cadastro e login. A confirmacao de e-mail antes de liberar acesso permanece pendente em REQ-AUTH-008.
 
-### REQ-AUTH-006 - Restringir cadastro a e-mail corporativo
+### REQ-AUTH-006 - Exigir e-mail do domínio corporativo
 
-O sistema deve permitir o cadastro para usuarios com e-mail do dominio corporativo informado: `@telefonica`.
+O cadastro e o login aceitam somente enderecos cujo dominio seja exatamente `telefonica.com`, por exemplo `YamiSukehiro@telefonica.com`.
 
 Regras:
 
-- E-mails de outros dominios devem ser rejeitados no cadastro.
-- O dominio deve ser comparado de forma segura, sem aceitar apenas uma substring coincidente.
+- E-mails de outros dominios devem ser rejeitados.
+- Aliases e subdominios nao estao incluidos; somente `telefonica.com` e aceito.
+- A comparacao do dominio nao diferencia maiusculas de minusculas.
+- A validacao deve examinar a parte apos `@`, sem aceitar dominio por correspondencia de substring.
 
-Estado: Planejado.
+Estado: Implementado no cadastro, login, renovacao e validacao dos JWTs. A transicao operacional das contas existentes continua sujeita a decisao.
 
 ### REQ-AUTH-007 - Exigir senha com complexidade minima
 
 O sistema deve exigir senha com pelo menos 8 caracteres, incluindo ao menos uma letra maiuscula, uma letra minuscula, um numero e um caractere especial.
 
-O requisito informado define um minimo, mas nao define um maximo. A implementacao atual rejeita senhas acima de 72 bytes por uma limitacao do fluxo BCrypt; o comportamento para senhas mais longas deve ser decidido antes da entrega, sem truncamento silencioso.
+Senhas com mais de 72 bytes em UTF-8 sao rejeitadas no cadastro, sem truncamento. No login, valores acima do limite recebem erro generico de credenciais invalidas antes de serem comparados pelo BCrypt. Letras maiusculas/minusculas e digitos Unicode sao aceitos; caractere especial e qualquer caractere nao branco que nao seja letra nem digito.
 
-Estado: Planejado.
+Estado: Implementado.
 
 ### REQ-AUTH-008 - Confirmar e-mail antes de liberar acesso
 
@@ -112,8 +116,6 @@ Estado: Planejado.
 
 | ID | Requisito | Prioridade |
 | --- | --- | --- |
-| REQ-AUTH-006 | Restringir cadastro ao dominio corporativo `@telefonica` | P0 |
-| REQ-AUTH-007 | Exigir senha de pelo menos 8 caracteres com maiuscula, minuscula, numero e caractere especial | P0 |
 | REQ-AUTH-008 | Confirmar e-mail com codigo de 5 minutos e intervalo de reenvio de 30 segundos antes do acesso | P0 |
 | REQ-AUTH-009 | Validar fluxo de cadastro e verificacao via Postman e SQL | P0 |
 | REQ-TENANT-001 | Vincular usuarios e recursos a tenants | P0 |

@@ -1,9 +1,11 @@
 package com.meetingassistant.identity.adapter.in.web;
 
 import com.meetingassistant.identity.application.EmailAlreadyRegisteredException;
+import com.meetingassistant.identity.application.InvalidCorporateEmailException;
 import com.meetingassistant.identity.application.InvalidCredentialsException;
 import com.meetingassistant.identity.application.InvalidRefreshTokenException;
 import com.meetingassistant.identity.application.PasswordTooLongException;
+import com.meetingassistant.identity.application.PasswordPolicyViolationException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -33,6 +35,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(PasswordTooLongException.class)
     public ResponseEntity<ApiError> handlePasswordLength(
             PasswordTooLongException exception, HttpServletRequest request) {
+        return error(HttpStatus.BAD_REQUEST, exception.getMessage(), request);
+    }
+
+    @ExceptionHandler({InvalidCorporateEmailException.class, PasswordPolicyViolationException.class})
+    public ResponseEntity<ApiError> handleRegistrationPolicy(
+            RuntimeException exception, HttpServletRequest request) {
         return error(HttpStatus.BAD_REQUEST, exception.getMessage(), request);
     }
 
