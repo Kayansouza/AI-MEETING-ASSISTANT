@@ -273,7 +273,7 @@ Os limites de latencia, concorrencia, duracao e taxa de erro devem ser aprovados
 - **SH-I-02:** executar Flyway desde banco vazio e upgrade de schema anterior; garantir constraints, indices e compatibilidade JPA.
 - **SH-I-03:** validar serializacao de erros para 400/401/403/404/409/5xx, sem stack trace ou detalhes internos.
 - **SH-L-01:** observar pool de conexoes, saturacao e tempos de consulta sob carga combinada; verificar timeout e recuperacao apos indisponibilidade temporaria do banco.
-- **SH-R-01:** suite de contratos e migrações em CI; verificar Java 21, empacotamento e health/startup de cada release.
+- **SH-R-01:** suite de contratos e migrações em CI; verificar Java 25, empacotamento e health/startup de cada release.
 
 ## 5. Falhas de logica e riscos encontrados
 

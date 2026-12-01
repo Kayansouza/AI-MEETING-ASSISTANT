@@ -50,8 +50,8 @@ flowchart TD
 
 | Camada | Tecnologia | Versão ou situação | Evidência / propósito |
 | --- | --- | --- | --- |
-| Linguagem | Java | 21 | Runtime e código do backend |
-| Framework | Spring Boot | 3.4.4 | API REST, injeção e configuração |
+| Linguagem | Java | 25 LTS | Runtime e código do backend |
+| Framework | Spring Boot | 3.5.16 | API REST, injeção e configuração |
 | Segurança | Spring Security e OAuth2 Resource Server | Conforme dependências do projeto | JWT e autorização por papéis |
 | Persistência | Spring Data JPA e Hibernate | Gerenciado pelo Spring Boot | Persistência do contexto de identidade |
 | Banco de dados | PostgreSQL | Dependência e configuração; versão mínima documentada como 15 | Fonte de dados relacional |

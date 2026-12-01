@@ -17,8 +17,8 @@ Status: Aceita.
 
 Baseline atual:
 
-- Java 21 LTS.
-- Spring Boot 3.4.4.
+- Java 25 LTS.
+- Spring Boot 3.5.16.
 - Maven 3.9 ou superior.
 - PostgreSQL 15 ou superior.
 

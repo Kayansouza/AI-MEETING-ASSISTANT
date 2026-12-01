@@ -1,6 +1,6 @@
 # Architecture Diagram
 
-Este documento descreve uma arquitetura alvo de evolucao, nao a arquitetura minima da Fase 1. O roadmap oficial define a Fase 1 como monolito modular Spring Boot, PostgreSQL, Blob Storage, OpenAI e Entra ID, sem microservicos, Service Bus ou multiplos workers. Os componentes de mensageria/worker mostrados abaixo pertencem a evolucao posterior, principalmente a Fase 2. O repositorio contem Spring Boot 3 com Java 21; confirme o estado atual das integracoes no [documento de arquitetura e proximos passos](../../../../../docs/arquitetura-e-proximos-passos.md).
+Este documento descreve uma arquitetura alvo de evolucao, nao a arquitetura minima da Fase 1. O roadmap oficial define a Fase 1 como monolito modular Spring Boot, PostgreSQL, Blob Storage, OpenAI e Entra ID, sem microservicos, Service Bus ou multiplos workers. Os componentes de mensageria/worker mostrados abaixo pertencem a evolucao posterior, principalmente a Fase 2. O repositorio contem Spring Boot 3 com Java 25 LTS; confirme o estado atual das integracoes no [documento de arquitetura e proximos passos](../../../../../docs/arquitetura-e-proximos-passos.md).
 
 ## Application Architecture
 
@@ -15,7 +15,7 @@ flowchart TD
         aIdentity["Microsoft Entra ID"]
     end
     subgraph aRuntime["Application runtime"]
-        aApi["Spring Boot REST API"]
+        aApi["Spring Boot REST API (Java 25 LTS)"]
         aOutbox["Transactional outbox relay"]
         aWorker["Minutes processing worker"]
     end
@@ -52,8 +52,8 @@ flowchart TD
 
 | Layer | Technology | Version | Purpose |
 |---|---|---|---|
-| Language and runtime | Java | 21 LTS | Backend runtime and application code |
-| Application framework | Spring Boot | 3.x | REST API, dependency injection, configuration and health |
+| Language and runtime | Java | 25 LTS | Backend runtime and application code |
+| Application framework | Spring Boot | 3.5.16 | REST API, dependency injection, configuration and health |
 | Architecture | Modular monolith with Clean Architecture | N/A | Independent bounded contexts in one deployable codebase |
 | Persistence | PostgreSQL on Azure Database for PostgreSQL Flexible Server | Managed service | Tenant-scoped transactional records and search |
 | Object storage | Azure Blob Storage | Managed service | Original transcripts and generated exports |
@@ -277,7 +277,7 @@ USUARIO / CLIENTE
 AZURE FRONT DOOR / WAF
     |
     v
-SPRING BOOT API (Java 21, Spring Boot 3)
+SPRING BOOT API (Java 25 LTS, Spring Boot 3.5)
     |-- JWT validation and tenant membership authorization
     |-- Organization and Meeting use cases
     |-- Transcript metadata + Outbox event [single PostgreSQL transaction]

@@ -29,7 +29,7 @@ and AI-provider implementations.
 
 ## Requirements
 
-- Java 21
+- Java 25 LTS
 - Maven 3.9+
 - PostgreSQL 15+
 
@@ -59,7 +59,7 @@ Para habilitar o deploy, configure no ambiente GitHub `dev` as variáveis
 federada para `repo:<OWNER>/<REPO>:environment:dev` e conceda à identidade
 permissão de deploy somente no escopo necessário do App Service.
 
-O App Service deve usar Linux e Java 21. Configure `DB_URL`, `DB_USERNAME`,
+O App Service deve usar Linux e Java 25. Configure `DB_URL`, `DB_USERNAME`,
 `DB_PASSWORD` e `JWT_SECRET` nas configurações da aplicação; mantenha valores
 secretos no Azure Key Vault (preferencialmente por referências do App Service),
 não em variáveis do workflow. O PostgreSQL deve aceitar conexões da aplicação
