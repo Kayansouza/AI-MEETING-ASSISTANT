@@ -6,13 +6,13 @@
 | Revisado em | 01/12/2026 |
 | Prioridade | P0 - gate de validação da verificação de e-mail |
 | Fase | Fase 1 - MVP |
-| Estado | Plano e exemplos atualizados ao contrato implementado; execução em QA ainda pendente |
+| Estado | Plano para execução local; cenários ainda não executados nesta máquina |
 
 ## 1. Objetivo
 
 Definir como validar o cadastro e a confirmação de e-mail da conta usando chamadas HTTP pelo Postman e consultas SQL somente de leitura. Os testes devem comprovar que as regras funcionam de ponta a ponta e que senhas, códigos, tokens e segredos não são expostos.
 
-Esta especificação cobre **REQ-AUTH-009** e depende da implementação de **REQ-AUTH-008**. Ela não substitui os testes unitários/de integração que devem acompanhar o código, nem autoriza executar testes mutáveis em produção.
+Esta especificação cobre **REQ-AUTH-009** e depende da implementação de **REQ-AUTH-008**. Todos os cenários manuais descritos aqui devem ser executados na máquina local do usuário contra a API e o PostgreSQL locais, com e-mail capturado por SMTP sink local. A coleção não deve ser apontada para DEV, HML, produção ou serviços externos. Esta validação não substitui os testes unitários/de integração.
 
 ## 2. Escopo
 
@@ -29,7 +29,8 @@ Esta especificação cobre **REQ-AUTH-009** e depende da implementação de **RE
 ### Fora do escopo
 
 - Carga ou teste de stress; os SLOs e limites de volume ainda precisam de definição.
-- Testes em produção ou com usuários/dados reais.
+- Testes em ambientes remotos, incluindo DEV, HML e produção, ou com usuários/dados reais.
+- Entrega de e-mail para servidor SMTP real ou caixa corporativa externa.
 - Testes de Microsoft Entra ID; a integração segue como decisão separada.
 - Inspecionar ou exportar valores de senha, hash, código bruto, token ou segredo.
 - Usar SQL para criar, confirmar ou alterar contas; as mudanças funcionais devem passar pela API.
@@ -38,24 +39,48 @@ Esta especificação cobre **REQ-AUTH-009** e depende da implementação de **RE
 
 O REQ-AUTH-009 só pode ser executado como aceite final quando:
 
-1. REQ-AUTH-008 estiver implementado e disponível em um ambiente de QA isolado.
+1. REQ-AUTH-008 estiver implementado localmente, incluindo a migração V2.
 2. As decisões DEC-AUTH-008-A/B/C estiverem aprovadas e registradas. Microsoft Entra ID continua fora do escopo deste teste, conforme DEC-017.
 3. Contratos dos endpoints e respostas estiverem revisados contra o commit sob teste.
-4. Houver endereço de e-mail de teste controlado pela equipe e acesso autorizado a uma caixa de teste/sink do provedor.
-5. Houver credenciais Postman e SQL próprias de QA, sem privilégios de escrita além do estritamente necessário para a aplicação.
-6. Os cenários usarem contas sintéticas e identificadores únicos; nenhum dado real de empregado deve ser usado sem autorização.
-7. Migrações e build/testes automatizados do commit candidato tiverem passado antes do teste manual.
+4. A API usar `http://localhost:8080` e o PostgreSQL local. A coleção Postman contém `baseUrl` local por padrão; não substituir por hostname/IP remoto.
+5. O SMTP estiver configurado para um sink local (por exemplo, Mailpit em `localhost:1025`), sem relay para a Internet. Usar destinatário sintético em `telefonica.com`; o sink deve capturar a mensagem localmente.
+6. O usuário SQL conectado ao banco local for read-only; a aplicação pode precisar de credenciais próprias para executar migrations e gravar os fluxos de teste.
+7. Os cenários usarem contas sintéticas e identificadores únicos. Não usar contas corporativas ou dados pessoais reais.
+8. A aplicação usar uma base local descartável ou backup. A migração V2 marca contas existentes como não verificadas e revoga sessões refresh existentes; não a executar contra base de produção ou cópia local com dados que não possam ser alterados.
+9. Migrações e build/testes automatizados do commit candidato tiverem passado antes do teste manual.
 
-Se alguma pré-condição faltar, registrar **Bloqueado** com o impedimento; não classificar como aprovado.
+Se alguma pré-condição local faltar, registrar **Bloqueado** com o impedimento; não apontar a coleção para um ambiente remoto como alternativa.
 
 ## 4. Ambiente e variáveis do Postman
 
-Usar uma coleção sem credenciais nem códigos persistidos em exemplos. Configurar localmente ou em vault seguro:
+Usar uma coleção sem credenciais nem códigos persistidos em exemplos. A coleção preparada está em [req-auth-009.postman_collection.json](./qa/req-auth-009.postman_collection.json), com `baseUrl` em `http://localhost:8080` e pré-request que cancela chamadas para hosts não locais. Execute os requests somente contra a API local e não rode testes de falha/limite contra contas reais.
+
+Para capturar mensagens sem enviá-las à empresa ou à Internet, configurar um SMTP sink local. Exemplo com Mailpit: SMTP em `localhost:1025` e interface de inspeção em `http://localhost:8025`. Ajustar as propriedades SMTP da aplicação local para esse sink sem autenticação/TLS, conforme a configuração do Mailpit instalado. Não usar SMTP corporativo ou credenciais reais. Se o sink local não estiver disponível, cenários que exigem receber código ficam **Bloqueados**.
+
+### Preparação local no Windows
+
+1. Criar/selecionar uma base PostgreSQL local descartável, por exemplo `meeting_assistant_qa_local`. Não apontar `DB_URL` para servidor remoto. A aplicação executará as migrações Flyway; a migração V2 revoga refresh sessions existentes e marca usuários existentes como não verificados.
+2. Iniciar um capturador SMTP apenas local (ex.: Mailpit) com SMTP em `localhost:1025` e interface em `localhost:8025`. Confirmar que o serviço não está configurado como relay SMTP externo.
+3. Na mesma janela PowerShell em que iniciar a API, configurar host/porta e desativar auth/TLS apenas para conectar ao capturador local:
+
+```powershell
+$env:SPRING_MAIL_HOST = "localhost"
+$env:SPRING_MAIL_PORT = "1025"
+$env:SPRING_MAIL_PROPERTIES_MAIL_SMTP_AUTH = "false"
+$env:SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE = "false"
+$env:SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_REQUIRED = "false"
+```
+
+Configurar também as credenciais do PostgreSQL local, `JWT_SECRET`, `VERIFICATION_CODE_PEPPER` e `VERIFICATION_EMAIL_FROM` conforme o README. Usar chaves locais aleatórias distintas para JWT e pepper; não colar seus valores em Postman, documentação ou evidências. As variáveis de ambiente valem apenas para aquela janela de PowerShell.
+
+4. Iniciar a API local na porta `8080`, importar a coleção e confirmar que nenhuma variável de ambiente Postman está sobrescrevendo `baseUrl` com um host remoto.
+5. Abrir o painel do SMTP sink local para ler o código da conta sintética. Não usar inbox corporativa, SMTP corporativo ou serviço de e-mail em nuvem para estes testes.
+6. Conectar o cliente SQL a `localhost` e à base local com usuário read-only. Não usar um usuário SQL de produção ou apontar para qualquer host diferente de localhost.
 
 | Variável | Uso | Proteção |
 | --- | --- | --- |
-| `baseUrl` | URL do ambiente QA | Não apontar para produção nesta coleção |
-| `testEmail` | E-mail sintético/controlado em `telefonica.com` | Minimizar retenção e não usar e-mail real sem autorização |
+| `baseUrl` | `http://localhost:8080` | Valor local definido na coleção; não sobrescrever com URL remota |
+| `testEmail` | E-mail sintético em `telefonica.com`, por exemplo `qa-<id>@telefonica.com` | O envio deve ser capturado pelo SMTP sink local; nunca usar mailbox corporativa real |
 | `testPassword` | Senha exclusiva e descartável do teste | Secret/local variable; nunca exportar coleção com valor preenchido |
 | `verificationCode` | Código recebido no sink de e-mail | Secret/local variable; nunca registrar em console, relatório ou screenshot |
 | `refreshToken` | Token retornado após confirmação e login, quando aplicável | Secret/local variable; limpar ao encerrar |
@@ -148,9 +173,9 @@ Os status e contratos estão descritos na seção 5. Uma resposta HTTP 2xx não 
 | API-15 | Código anterior após reenvio | Após reenvio, testar código anterior e novo código | Código anterior é negado; apenas o desafio novo permanece ativo |
 | API-16 | Reutilização | Reutilizar código já confirmado | Negado; conta continua verificada e não regressa a pendente |
 | API-17 | Conta verificada | Fazer login normal e consultar rota protegida permitida | Tokens são emitidos conforme contrato; autorização e papéis não são ampliados pela verificação |
-| API-18 | Falha de entrega | Simular provedor indisponível/timeout no ambiente QA | Conta não fica verificada nem recebe acesso; falha é recuperável e observável sem dado sensível |
+| API-18 | Falha de entrega | Parar o SMTP sink local ou iniciar a aplicação com uma porta local sem listener | Conta não fica verificada nem recebe acesso; falha é recuperável e observável sem dado sensível |
 | API-19 | Limite de tentativas/envios | Exceder 5 tentativas por desafio e 5 envios por conta em 60 minutos | Novas tentativas/envios são limitados; não há bypass por reenvio ou concorrência |
-| API-20 | Conta preexistente | Usar fixture de conta/sessão criada antes da regra | Comportamento corresponde exatamente à decisão de transição aprovada; tokens antigos não contornam a política |
+| API-20 | Conta preexistente | Usar cópia descartável de banco local anterior à migração V2 | Comportamento corresponde exatamente à decisão de transição aprovada; tokens antigos não contornam a política |
 | API-21 | Não enumeração | Comparar cadastro duplicado, reenvio para conta inexistente, verificada e pendente | Respostas externas não revelam existência/estado além do necessário para o fluxo aprovado |
 | API-22 | Não vazamento | Inspecionar respostas, Postman Console, logs acessíveis ao QA e relatórios | Nenhum código bruto, senha, token, hash sensível ou segredo de provedor aparece |
 
@@ -168,7 +193,8 @@ Os status e contratos estão descritos na seção 5. Uma resposta HTTP 2xx não 
 
 ### 7.1 Princípios obrigatórios
 
-- Executar somente em QA, com usuário SQL de leitura.
+- As consultas prontas e o relatorio desta execucao estao em [req-auth-009-queries.sql](./qa/req-auth-009-queries.sql) e [req-auth-009-report.md](./qa/req-auth-009-report.md).
+- Executar somente no PostgreSQL local, com usuário SQL de leitura.
 - Usar transação explicitamente read-only quando o banco suportar:
 
 ```sql
@@ -185,7 +211,7 @@ ROLLBACK;
 
 ### 7.2 Consultas read-only para o schema V2
 
-As consultas a seguir correspondem ao schema V2; executar somente após confirmar que a migracao foi aplicada no QA. Substituir o parametro bind pelo mecanismo do cliente SQL, sem inserir valor de codigo/token. Nao incluir colunas de codigo ou hash secreto no `SELECT`.
+As consultas a seguir correspondem ao schema V2; executar somente após confirmar que a migracao foi aplicada no PostgreSQL local. Substituir o parametro bind pelo mecanismo do cliente SQL, sem inserir valor de codigo/token. Nao incluir colunas de codigo ou hash secreto no `SELECT`.
 
 **Estado de verificação da conta**
 
@@ -258,15 +284,15 @@ REQ-AUTH-009 pode ser marcado como concluído quando:
 
 ## 10. Dependências para desenvolvimento
 
-- Implementação de REQ-AUTH-008 disponível em ambiente isolado de QA.
+- Implementação de REQ-AUTH-008 disponível localmente, com migração aplicada em banco descartável.
 - Decisões DEC-AUTH-008-A/B/C registradas; Microsoft Entra ID continua fora do escopo desta validação.
 - Contratos de API e migração de banco aprovados.
-- Acesso a ambiente de QA, caixa/sink de e-mail sintético e conexão SQL read-only.
+- API e PostgreSQL locais, SMTP sink local e conexão SQL local read-only.
 - Identificação do mecanismo autorizado para criar/remover fixtures sintéticas.
 
 ## 11. Instrução pronta para QA/desenvolvimento
 
-> Prepare e execute a validação do requisito **REQ-AUTH-009** conforme esta especificação, somente após REQ-AUTH-008 estar disponível em ambiente isolado de QA e as decisões de segurança correspondentes estarem aprovadas. Entregue uma coleção Postman sem credenciais/códigos/tokens exportados, consultas SQL exclusivamente read-only ajustadas ao schema real, e um relatório por cenário com commit testado, resultados, evidências redigidas e defeitos. Use somente contas sintéticas e e-mail de teste controlado. Não execute mutações por SQL, não teste em produção e não exponha senhas, hashes, códigos, tokens ou segredos em logs, console, screenshots ou artefatos. Se endpoints, schema, acesso ou decisões estiverem ausentes, marque os cenários afetados como bloqueados e reporte o impedimento; não invente contrato nem declare o requisito concluído com base apenas em testes históricos.
+> Execute a validação do requisito **REQ-AUTH-009** exclusivamente na máquina local, após REQ-AUTH-008 estar disponível localmente e as decisões de segurança correspondentes estarem aprovadas. Use a API em `localhost`, um PostgreSQL local descartável e um SMTP sink local sem relay externo. Entregue uma coleção Postman sem credenciais/códigos/tokens exportados, consultas SQL exclusivamente read-only ajustadas ao schema real e um relatório por cenário com commit testado, resultados, evidências redigidas e defeitos. Use somente contas sintéticas. Não execute mutações por SQL, não aponte ferramentas a ambientes remotos e não exponha senhas, hashes, códigos, tokens ou segredos em logs, console, screenshots ou artefatos. Se endpoints, schema, acesso ou decisões estiverem ausentes, marque os cenários afetados como bloqueados e reporte o impedimento; não declare o requisito concluído com base apenas em testes históricos.
 
 ## 12. Referências
 

@@ -1,0 +1,272 @@
+{
+  "info": {
+    "_postman_id": "f09a0090-1944-4e78-b118-bc816c7d9009",
+    "name": "ATA AI - REQ-AUTH-009 Local",
+    "description": "Execucao exclusivamente local. baseUrl padrao aponta para localhost e um pre-request bloqueia hosts remotos. Configure testEmail em dominio telefonica.com roteado apenas para um SMTP sink local, testPassword e verificationCode como variaveis locais/secretas fora da colecao. Nunca exporte valores preenchidos. Esta colecao nao contem testes automatizados que imprimam corpos ou segredos.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "API-01 Cadastro elegivel pendente",
+      "description": "Esperado: 202 Accepted; PENDING_VERIFICATION; sem tokens ou codigo no corpo. Use email sintético e controlado.",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"email\":\"{{testEmail}}\",\"password\":\"{{testPassword}}\"}"},
+        "url": "{{baseUrl}}/api/v1/auth/register"
+      }
+    },
+    {
+      "name": "API-02 Dominio externo rejeitado",
+      "description": "Configure externalEmail localmente com domínio não corporativo. Esperado: 400 e nenhum envio.",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"email\":\"{{externalEmail}}\",\"password\":\"{{testPassword}}\"}"},
+        "url": "{{baseUrl}}/api/v1/auth/register"
+      }
+    },
+    {
+      "name": "API-03 Subdominio rejeitado",
+      "description": "Configure subdomainEmail localmente com subdominio corporativo. Esperado: 400 e nenhum envio.",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"email\":\"{{subdomainEmail}}\",\"password\":\"{{testPassword}}\"}"},
+        "url": "{{baseUrl}}/api/v1/auth/register"
+      }
+    },
+    {
+      "name": "API-04 Dominio com caixa variada",
+      "description": "Configure caseVariationEmail para endereco controlado com Telefonica.com. Esperado: 202, estado pendente e email canonico no banco.",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"email\":\"{{caseVariationEmail}}\",\"password\":\"{{testPassword}}\"}"},
+        "url": "{{baseUrl}}/api/v1/auth/register"
+      }
+    },
+    {
+      "name": "API-05 Cadastro duplicado uniforme",
+      "description": "Repetir API-01 com os mesmos dados. Esperado: mesma resposta generica 202; sem segundo envio.",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"email\":\"{{testEmail}}\",\"password\":\"{{testPassword}}\"}"},
+        "url": "{{baseUrl}}/api/v1/auth/register"
+      }
+    },
+    {
+      "name": "API-06 Senha fraca rejeitada",
+      "description": "Configure weakPassword localmente com senha sintética sem os requisitos. Esperado: 400 e nenhum cadastro/envio.",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"email\":\"{{weakPasswordEmail}}\",\"password\":\"{{weakPassword}}\"}"},
+        "url": "{{baseUrl}}/api/v1/auth/register"
+      }
+    },
+    {
+      "name": "API-07 Senha limite BCrypt",
+      "description": "Use enderecos controlados distintos. Confirme 72 bytes UTF-8 aceitos e 73 bytes rejeitados. Mantenha senhas somente em variaveis locais secretas.",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"email\":\"{{bcryptBoundaryEmail}}\",\"password\":\"{{password72Bytes}}\"}"},
+        "url": "{{baseUrl}}/api/v1/auth/register"
+      }
+    },
+    {
+      "name": "API-08 Login antes de confirmar",
+      "description": "Use a conta pendente de API-01. Esperado: 401 sem tokens.",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"email\":\"{{testEmail}}\",\"password\":\"{{testPassword}}\"}"},
+        "url": "{{baseUrl}}/api/v1/auth/login"
+      }
+    },
+    {
+      "name": "API-09 Refresh de conta pendente",
+      "description": "Executar somente com fixture de refresh autorizada para conta pendente, provisionada pelo procedimento aprovado (nunca por SQL mutavel). Esperado: 401 e revogacao da familia.",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"refreshToken\":\"{{pendingAccountRefreshToken}}\"}"},
+        "url": "{{baseUrl}}/api/v1/auth/refresh"
+      }
+    },
+    {
+      "name": "API-10 Codigo correto",
+      "description": "Copie o codigo somente da caixa de teste controlada para uma variavel local/secret. Esperado: 204.",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"email\":\"{{testEmail}}\",\"code\":\"{{verificationCode}}\"}"},
+        "url": "{{baseUrl}}/api/v1/auth/verification/confirm"
+      }
+    },
+    {
+      "name": "API-11 Codigo incorreto",
+      "description": "Use wrongVerificationCode como variavel local de seis digitos, diferente do codigo vigente. Esperado: 400 generico e conta pendente.",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"email\":\"{{testEmail}}\",\"code\":\"{{wrongVerificationCode}}\"}"},
+        "url": "{{baseUrl}}/api/v1/auth/verification/confirm"
+      }
+    },
+    {
+      "name": "API-12 Codigo expirado",
+      "description": "Use um codigo de fixture de teste apos cinco minutos. Nao copie codigo para relatorio ou console. Esperado: 400 e conta pendente.",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"email\":\"{{expiredCodeEmail}}\",\"code\":\"{{expiredVerificationCode}}\"}"},
+        "url": "{{baseUrl}}/api/v1/auth/verification/confirm"
+      }
+    },
+    {
+      "name": "API-13 Reenvio antes do cooldown",
+      "description": "Solicitar imediatamente apos envio. Esperado: 202 uniforme e nenhum novo email.",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"email\":\"{{testEmail}}\"}"},
+        "url": "{{baseUrl}}/api/v1/auth/verification/resend"
+      }
+    },
+    {
+      "name": "API-14 Reenvio apos cooldown",
+      "description": "Solicitar apos 30 segundos, dentro do limite da conta. Esperado: 202 uniforme e envio apenas para conta pendente.",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"email\":\"{{testEmail}}\"}"},
+        "url": "{{baseUrl}}/api/v1/auth/verification/resend"
+      }
+    },
+    {
+      "name": "API-15 Codigo antigo apos reenvio",
+      "description": "Confirmar com o codigo anterior e depois com o novo. Esperado: antigo 400, novo 204; um desafio ativo.",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"email\":\"{{testEmail}}\",\"code\":\"{{previousVerificationCode}}\"}"},
+        "url": "{{baseUrl}}/api/v1/auth/verification/confirm"
+      }
+    },
+    {
+      "name": "API-16 Reutilizacao de codigo",
+      "description": "Repetir confirmacao com codigo ja consumido. Esperado: 400; conta continua verificada.",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"email\":\"{{verifiedTestEmail}}\",\"code\":\"{{consumedVerificationCode}}\"}"},
+        "url": "{{baseUrl}}/api/v1/auth/verification/confirm"
+      }
+    },
+    {
+      "name": "API-17 Login apos verificar",
+      "description": "Esperado: 200. Nao salve tokens em colecao, ambiente compartilhado, console ou evidencia.",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"email\":\"{{verifiedTestEmail}}\",\"password\":\"{{testPassword}}\"}"},
+        "url": "{{baseUrl}}/api/v1/auth/login"
+      }
+    },
+    {
+      "name": "API-18 Falha de entrega",
+      "description": "Executar somente apontando a aplicacao local para uma porta SMTP local sem listener. Nunca usar SMTP real. Esperado: conta pendente, sem acesso; log operacional sem dados sensiveis.",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"email\":\"{{mailFailureTestEmail}}\",\"password\":\"{{testPassword}}\"}"},
+        "url": "{{baseUrl}}/api/v1/auth/register"
+      }
+    },
+    {
+      "name": "API-19 Limites de tentativas e envios",
+      "description": "Executar em fixtures descartaveis, com no maximo cinco tentativas por desafio e cinco envios por conta/hora. Nao rodar carga.",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"email\":\"{{limitTestEmail}}\"}"},
+        "url": "{{baseUrl}}/api/v1/auth/verification/resend"
+      }
+    },
+    {
+      "name": "API-20 Conta preexistente",
+      "description": "Usar somente copia local descartavel de banco anterior a V2 preparada pelo procedimento aprovado. Confirmar login/refresh negados e access JWT legado rejeitado.",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"email\":\"{{preMigrationTestEmail}}\",\"password\":\"{{preMigrationTestPassword}}\"}"},
+        "url": "{{baseUrl}}/api/v1/auth/login"
+      }
+    },
+    {
+      "name": "API-20b Refresh legado",
+      "description": "Use refresh token de fixture pre-migracao somente na instancia local. Esperado: 401. Nao salve o token fora de variavel local secreta.",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"refreshToken\":\"{{preMigrationRefreshToken}}\"}"},
+        "url": "{{baseUrl}}/api/v1/auth/refresh"
+      }
+    },
+    {
+      "name": "API-20c JWT legado",
+      "description": "Use access JWT de fixture pre-migracao, mantido somente localmente. Esperado: 401 antes de atingir o recurso protegido.",
+      "request": {
+        "method": "GET",
+        "header": [{"key": "Authorization", "value": "Bearer {{legacyAccessToken}}"}],
+        "url": "{{baseUrl}}/api/v1/admin/resource"
+      }
+    },
+    {
+      "name": "API-21 Comparar nao enumeracao",
+      "description": "Executar este request para email inexistente, pendente e verificado alterando somente variavel local. Esperado: mesmo status e corpo generico 202. Revisao temporal e manual; nao exportar respostas contendo PII.",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"email\":\"{{nonexistentTestEmail}}\"}"},
+        "url": "{{baseUrl}}/api/v1/auth/verification/resend"
+      }
+    },
+    {
+      "name": "API-07b Senha acima do limite BCrypt",
+      "description": "Configure bcryptOverLimitEmail e password73Bytes localmente. Esperado: 400 e nenhum cadastro/envio. Use variaveis locais secretas; nao inclua valores nesta colecao ou evidencia.",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"email\":\"{{bcryptOverLimitEmail}}\",\"password\":\"{{password73Bytes}}\"}"},
+        "url": "{{baseUrl}}/api/v1/auth/register"
+      }
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const localBaseUrl = pm.variables.replaceIn('{{baseUrl}}');",
+          "const isLocal = /^https?:\\/\\/(localhost|127\\.0\\.0\\.1|\\[::1\\])(?::\\d+)?(?:\\/|$)/i.test(localBaseUrl);",
+          "if (!isLocal) {",
+          "  pm.execution.skipRequest();",
+          "  throw new Error('Execucao local obrigatoria: baseUrl deve apontar para localhost.');",
+          "}"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    }
+  ]
+}
