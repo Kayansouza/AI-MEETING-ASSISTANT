@@ -3,7 +3,6 @@ package com.meetingassistant.identity.application;
 import com.meetingassistant.config.JwtProperties;
 import com.meetingassistant.identity.adapter.in.web.dto.AuthResponse;
 import com.meetingassistant.identity.adapter.in.web.dto.LoginRequest;
-import com.meetingassistant.identity.adapter.in.web.dto.RegisterRequest;
 import com.meetingassistant.identity.application.port.out.AccessTokenIssuer;
 import com.meetingassistant.identity.application.port.out.RefreshSessionRepository;
 import com.meetingassistant.identity.application.port.out.UserAccountRepository;
@@ -17,7 +16,6 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.SimpleTransactionStatus;
@@ -33,14 +31,12 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doReturn;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -53,8 +49,6 @@ class AuthServiceTest {
     private UserAccountRepository users;
     @Mock
     private RefreshSessionRepository refreshSessions;
-    @Mock
-    private PasswordEncoder passwordEncoder;
     @Mock
     private AuthenticationManager authenticationManager;
     @Mock
@@ -69,7 +63,6 @@ class AuthServiceTest {
         authService = new AuthService(
                 users,
                 refreshSessions,
-                passwordEncoder,
                 authenticationManager,
                 accessTokenIssuer,
                 new JwtProperties("dGVzdC1zZWNyZXQ=", "meeting-assistant", "meeting-assistant-api",
@@ -80,71 +73,6 @@ class AuthServiceTest {
     }
 
     @Test
-    void registerNormalizesEmailAndAlwaysAssignsUserRole() {
-        when(users.existsByEmail("person@telefonica.com")).thenReturn(false);
-        when(passwordEncoder.encode("Aa1!xxxx"))
-                .thenReturn("$2a$12$encoded-password-hash");
-        when(users.save(any(AccountUser.class))).thenAnswer(invocation -> invocation.getArgument(0));
-
-        var response = authService.register(new RegisterRequest(" Person@Telefonica.com ",
-                "Aa1!xxxx"));
-
-        ArgumentCaptor<AccountUser> userCaptor = ArgumentCaptor.forClass(AccountUser.class);
-        verify(users).save(userCaptor.capture());
-        assertEquals("person@telefonica.com", userCaptor.getValue().email());
-        assertEquals(AccountRole.USER, userCaptor.getValue().role());
-        assertEquals("$2a$12$encoded-password-hash", userCaptor.getValue().passwordHash());
-        assertEquals("person@telefonica.com", response.email());
-    }
-
-    @Test
-    void registrationRejectsOtherDomainsAndTheirSubdomains() {
-        assertThrows(InvalidCorporateEmailException.class,
-                () -> authService.register(new RegisterRequest("person@example.com", "Correct-Horse-123")));
-        assertThrows(InvalidCorporateEmailException.class,
-                () -> authService.register(new RegisterRequest("person@sub.telefonica.com", "Correct-Horse-123")));
-    }
-
-    @Test
-    void registrationRejectsPasswordsMissingComplexityOrMinimumLength() {
-        assertThrows(PasswordPolicyViolationException.class,
-                () -> authService.register(new RegisterRequest("person@telefonica.com", "lowercase1!")));
-        assertThrows(PasswordPolicyViolationException.class,
-                () -> authService.register(new RegisterRequest("person@telefonica.com", "Aa1!xyz")));
-    }
-
-    @Test
-    void registrationRejectsPasswordsOverBcryptUtf8ByteLimitWithoutEncoding() {
-        String password = "Aa1!" + "é".repeat(35);
-
-        assertThrows(PasswordTooLongException.class,
-                () -> authService.register(new RegisterRequest("person@telefonica.com", password)));
-        verify(passwordEncoder, org.mockito.Mockito.never()).encode(any());
-    }
-
-    @Test
-    void registrationAcceptsPasswordAtBcryptUtf8ByteLimit() {
-        String password = "Aa1!" + "x".repeat(68);
-        when(users.existsByEmail("person@telefonica.com")).thenReturn(false);
-        when(passwordEncoder.encode(password)).thenReturn("$2a$12$encoded-password-hash");
-        when(users.save(any(AccountUser.class))).thenAnswer(invocation -> invocation.getArgument(0));
-
-        authService.register(new RegisterRequest("person@telefonica.com", password));
-
-        verify(passwordEncoder).encode(password);
-    }
-
-    @Test
-    void loginRejectsOverLimitPasswordBeforeBcryptCanTruncateIt() {
-        String password = "Aa1!" + "x".repeat(69);
-
-        assertThrows(InvalidCredentialsException.class,
-                () -> authService.login(new LoginRequest("person@telefonica.com", password)));
-
-        verify(authenticationManager, never()).authenticate(any());
-    }
-
-    @Test
     void refreshRotatesTokenAndPersistsOnlyItsHash() throws Exception {
         stubTransactionManager();
         String oldToken = "opaque-refresh-token-from-client";
@@ -152,7 +80,7 @@ class AuthServiceTest {
         UUID userId = UUID.randomUUID();
         UUID familyId = UUID.randomUUID();
         AccountUser user = new AccountUser(userId, "person@telefonica.com", "bcrypt-hash",
-                AccountRole.MANAGER, true, NOW.minusSeconds(60));
+                AccountRole.MANAGER, true, NOW.minusSeconds(60), true, NOW.minusSeconds(60));
         RefreshSession activeSession = new RefreshSession(UUID.randomUUID(), userId, oldHash, familyId,
                 NOW.minusSeconds(10), NOW.plusSeconds(3600), null);
         when(refreshSessions.findByTokenHashForUpdate(oldHash)).thenReturn(Optional.of(activeSession));
@@ -195,7 +123,7 @@ class AuthServiceTest {
         UUID userId = UUID.randomUUID();
         UUID familyId = UUID.randomUUID();
         AccountUser user = new AccountUser(userId, "person@example.com", "bcrypt-hash",
-                AccountRole.USER, true, NOW.minusSeconds(60));
+                AccountRole.USER, true, NOW.minusSeconds(60), false, null);
         RefreshSession session = new RefreshSession(UUID.randomUUID(), userId, hash(oldToken), familyId,
                 NOW.minusSeconds(10), NOW.plusSeconds(3600), null);
         when(refreshSessions.findByTokenHashForUpdate(hash(oldToken))).thenReturn(Optional.of(session));

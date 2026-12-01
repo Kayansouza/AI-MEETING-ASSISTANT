@@ -32,6 +32,11 @@ public record UserPrincipal(
     }
 
     @Override
+    public boolean isEnabled() {
+        return enabled;
+    }
+
+    @Override
     public boolean isAccountNonExpired() {
         return true;
     }

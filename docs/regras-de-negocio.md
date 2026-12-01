@@ -16,9 +16,15 @@
 4. O cadastro inicia com verificacao pendente; somente apos confirmar o codigo o usuario pode acessar a automacao.
 5. O codigo enviado ao e-mail expira em 5 minutos.
 6. O usuario pode solicitar novo codigo depois de 30 segundos do envio anterior.
-7. Tamanho/formato do codigo, limite de tentativas, limite de reenvios, invalidacao de codigos anteriores, armazenamento seguro e tratamento de contas/sessoes existentes ainda precisam de decisao.
-8. A senha deve conter no minimo 8 pontos de codigo Unicode, incluindo ao menos uma letra maiuscula, uma minuscula, um digito e um caractere especial nao branco.
-9. Senhas acima de 72 bytes em UTF-8 sao rejeitadas no cadastro; no login, valores acima do limite recebem erro generico de credenciais invalidas antes da verificacao BCrypt. Nenhuma senha e truncada.
+7. O codigo e numerico, possui 6 digitos e permite no maximo 5 tentativas por desafio.
+8. Sao permitidos no maximo 5 envios por conta em 60 minutos, respeitado o cooldown minimo de 30 segundos.
+9. Cada conta possui no maximo um desafio ativo; novo desafio invalida o anterior.
+10. Falha de entrega mantem a conta pendente e permite recuperacao por reenvio apos o cooldown; codigo bruto nao e persistido nem registrado.
+11. O material de verificacao persistido e HMAC-SHA256 com pepper configuravel.
+12. Na migracao, contas preexistentes ficam nao verificadas, refresh sessions sao revogadas e JWTs anteriores sao rejeitados por ausencia de `email_verified=true`.
+13. Microsoft Entra ID permanece fora do escopo e sujeito a DEC-017.
+14. A senha deve conter no minimo 8 pontos de codigo Unicode, incluindo ao menos uma letra maiuscula, uma minuscula, um digito e um caractere especial nao branco.
+15. Senhas acima de 72 bytes em UTF-8 sao rejeitadas no cadastro; no login, valores acima do limite recebem erro generico de credenciais invalidas antes da verificacao BCrypt. Nenhuma senha e truncada.
 
 ## JWT e refresh token
 

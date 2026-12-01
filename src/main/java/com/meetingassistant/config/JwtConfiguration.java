@@ -51,10 +51,16 @@ public class JwtConfiguration {
                         ? OAuth2TokenValidatorResult.success()
                         : OAuth2TokenValidatorResult.failure(
                                 new OAuth2Error("invalid_token", "Invalid token subject", null));
+        OAuth2TokenValidator<Jwt> verifiedEmailValidator = jwt ->
+                Boolean.TRUE.equals(jwt.getClaim("email_verified"))
+                        ? OAuth2TokenValidatorResult.success()
+                        : OAuth2TokenValidatorResult.failure(
+                                new OAuth2Error("invalid_token", "Email verification is required", null));
         decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(
                 JwtValidators.createDefaultWithIssuer(properties.issuer()),
                 audienceValidator,
-                corporateEmailValidator));
+                corporateEmailValidator,
+                verifiedEmailValidator));
         return decoder;
     }
 

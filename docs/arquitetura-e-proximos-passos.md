@@ -63,17 +63,22 @@ flowchart TD
 
 - `POST /api/v1/auth/register`, `login`, `refresh` e `logout`.
 - Cadastro público limitado ao papel `USER`.
+- Cadastro e login aceitam somente o domínio exato `telefonica.com`; regras de senha exigem complexidade mínima.
+- Senhas acima de 72 bytes UTF-8 são rejeitadas, sem truncamento silencioso no cadastro ou login.
 - Access token JWT e refresh token opaco rotativo; o hash do refresh token é persistido.
 - Reutilização de refresh token revogado invalida sua família.
 - Regras de acesso para rotas administrativas e gerenciais.
 - Migração relacional de usuários e sessões de refresh.
 - Testes automatizados existentes para serviço de autenticação e fluxo integrado.
+- Workflow de CI configurado para executar `mvn clean verify` e fluxo de deploy DEV no Azure App Service via OIDC. A existência do workflow não comprova execução bem-sucedida nem deploy realizado.
 
 ### O que não foi confirmado como implementado
 
 Não foram encontrados casos de uso ou endpoints funcionais para tenants, organizações, reuniões, participantes, upload de transcrições, fila, worker, geração de atas, revisão, aprovação, exportação, dashboard, busca ou auditoria de negócio. Os diretórios desses contextos são estrutura de projeto, não evidência de capacidade entregue.
 
 O código atual ainda não contém integrações executáveis com Blob Storage, OpenAI ou Microsoft Entra ID. Esses três componentes fazem parte da direção informada para a Fase 1, mas sua implementação continua pendente. Service Bus e múltiplos workers pertencem à Fase 2; não fazem parte do MVP.
+
+Não há evidência registrada neste repositório de deploy concluído no ambiente DEV ou em produção. O workflow apenas descreve um deploy para DEV condicionado à configuração do ambiente GitHub e Azure; HML e produção não estão configurados no workflow atual.
 
 ## Arquitetura da Fase 1 proposta para análise
 
@@ -204,7 +209,7 @@ Os itens abaixo cobrem o caminho do estado atual até o fluxo principal do produ
 | NXT-033 | P0 | Fechar regras de verificação e e-mail | Definir formato do código, tentativas, limite de reenvio, efeito de novo código, armazenamento seguro, falhas de entrega, provedor de e-mail e caracteres especiais aceitos para senha | NXT-001, NXT-007 |
 | NXT-034 | P0 | Implementar elegibilidade e verificação de conta | Cadastro aceita somente domínio exato `telefonica.com`, valida senha, envia e confirma código com validade de 5 min, reenvio após 30 s e bloqueio de acesso antes da confirmação | NXT-009, NXT-033 |
 | NXT-035 | P0 | Validar cadastro e verificação via API e banco | Cenários Postman aprovados; SQL confirma estado de verificação e prazos sem revelar senha ou código | NXT-034 |
-| NXT-036 | P0 | Resolver limite máximo de senha | Definir e documentar comportamento para senhas acima de 72 bytes, mantendo compatibilidade e sem truncamento silencioso | NXT-009 |
+| NXT-036 | P0 | Limite máximo de senha | **Concluído no código:** rejeitar senhas acima de 72 bytes UTF-8 no cadastro e impedir comparação truncada no login; manter regressão automatizada | NXT-009 |
 | NXT-037 | P0 | Definir transição das contas existentes | Decidir estado de usuários já cadastrados e validade ou revogação de sessões ativas ao exigir verificação | NXT-004, NXT-009 |
 
 ### Etapa C - Reuniões e captura de transcrições

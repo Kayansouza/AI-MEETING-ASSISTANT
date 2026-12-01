@@ -19,7 +19,7 @@ Estado: Implementado.
 
 ### REQ-AUTH-002 - Login
 
-A implementacao atual autentica e-mail e senha e retorna tokens de acesso e renovacao. O requisito de verificar o e-mail antes de liberar o acesso esta especificado separadamente em REQ-AUTH-008 e ainda nao foi implementado.
+A implementacao autentica e-mail e senha e retorna tokens de acesso e renovacao somente para contas verificadas.
 
 Regras:
 
@@ -62,7 +62,7 @@ Regras:
 
 Estado: Implementado.
 
-> O dominio corporativo e a politica de senha estao implementados no cadastro e login. A confirmacao de e-mail antes de liberar acesso permanece pendente em REQ-AUTH-008.
+> O dominio corporativo, a politica de senha e a verificacao obrigatoria de e-mail estao implementados no fluxo local. O aceite final ainda depende da validacao automatizada e operacional documentada em REQ-AUTH-009.
 
 ### REQ-AUTH-006 - Exigir e-mail do domínio corporativo
 
@@ -75,7 +75,7 @@ Regras:
 - A comparacao do dominio nao diferencia maiusculas de minusculas.
 - A validacao deve examinar a parte apos `@`, sem aceitar dominio por correspondencia de substring.
 
-Estado: Implementado no cadastro, login, renovacao e validacao dos JWTs. A transicao operacional das contas existentes continua sujeita a decisao.
+Estado: Implementado no cadastro, login, renovacao e validacao dos JWTs. A transicao das contas existentes esta definida em DEC-AUTH-008-C.
 
 ### REQ-AUTH-007 - Exigir senha com complexidade minima
 
@@ -94,10 +94,13 @@ Regras confirmadas:
 - O codigo expira 5 minutos apos o envio.
 - Um novo envio pode ser solicitado depois de 30 segundos.
 - Conta sem e-mail confirmado nao pode autenticar nem acessar a automacao.
+- Codigo numerico de 6 digitos; no maximo 5 tentativas por desafio e 5 envios por conta em 60 minutos.
+- Um unico desafio pode estar ativo; o reenvio invalida o desafio anterior. A falha de entrega mantem a conta pendente e permite recuperacao por novo pedido apos o intervalo minimo.
+- Contas preexistentes passam a nao verificadas; refresh sessions sao revogadas e JWTs anteriores sao rejeitados por nao conterem `email_verified=true`.
+- O codigo e armazenado como HMAC-SHA256 com pepper configuravel; nunca e retornado pela API ou registrado pela aplicacao.
+- Esta implementacao cobre somente identidade local; Microsoft Entra ID continua fora do escopo desta entrega e depende de DEC-017.
 
-Ainda precisa ser definido: tamanho/formato do codigo, limite de tentativas, limite de reenvios, comportamento para codigo anterior apos reenvio, armazenamento seguro do codigo, comportamento quando o envio de e-mail falhar e tratamento de contas/sessoes existentes na ativacao da regra.
-
-Estado: Planejado.
+Estado: Implementacao no repositorio; aceite final pendente de execucao dos testes e validacao do REQ-AUTH-009.
 
 ### REQ-AUTH-009 - Validar fluxo da API com Postman e SQL
 
@@ -110,13 +113,12 @@ Regras:
 - Validar que conta nao confirmada nao consegue autenticar.
 - Consultas SQL devem verificar estado e metadados sem expor senha, codigo ou segredo.
 
-Estado: Planejado.
+Estado: Planejado; a validacao manual em ambiente QA ainda nao foi executada.
 
 ## Requisitos planejados
 
 | ID | Requisito | Prioridade |
 | --- | --- | --- |
-| REQ-AUTH-008 | Confirmar e-mail com codigo de 5 minutos e intervalo de reenvio de 30 segundos antes do acesso | P0 |
 | REQ-AUTH-009 | Validar fluxo de cadastro e verificacao via Postman e SQL | P0 |
 | REQ-TENANT-001 | Vincular usuarios e recursos a tenants | P0 |
 | REQ-MEETING-001 | Criar reunioes e participantes | P0 |

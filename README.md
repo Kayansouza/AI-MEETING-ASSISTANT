@@ -35,10 +35,12 @@ and AI-provider implementations.
 
 ## Run
 
-Configure `DB_USERNAME`, `DB_PASSWORD` and `JWT_SECRET` before starting the
-application. `JWT_SECRET` must be a Base64-encoded random key of at least 32
-bytes; for example, generate one with `openssl rand -base64 32`. Never commit
-the generated value. The default database URL is
+Configure `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET`, `VERIFICATION_CODE_PEPPER`
+and `VERIFICATION_EMAIL_FROM` before starting the application. The SMTP server
+must also be configured with `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME` and
+`SMTP_PASSWORD`. `JWT_SECRET` and `VERIFICATION_CODE_PEPPER` must be separate,
+Base64-encoded random keys of at least 32 decoded bytes. Never commit generated
+secrets. The default database URL is
 `jdbc:postgresql://localhost:5432/meeting_assistant`; override it with `DB_URL`
 when needed. Flyway applies the database migrations at startup.
 
@@ -60,16 +62,27 @@ federada para `repo:<OWNER>/<REPO>:environment:dev` e conceda à identidade
 permissão de deploy somente no escopo necessário do App Service.
 
 O App Service deve usar Linux e Java 25. Configure `DB_URL`, `DB_USERNAME`,
-`DB_PASSWORD` e `JWT_SECRET` nas configurações da aplicação; mantenha valores
-secretos no Azure Key Vault (preferencialmente por referências do App Service),
-não em variáveis do workflow. O PostgreSQL deve aceitar conexões da aplicação
-com TLS e regras de rede restritas. Este pipeline provisiona/deploya somente
-DEV; HML e PROD devem usar ambientes GitHub separados, identidades OIDC e
-aprovações de proteção antes de habilitar deploy.
+`DB_PASSWORD`, `JWT_SECRET`, `VERIFICATION_CODE_PEPPER`,
+`VERIFICATION_EMAIL_FROM`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME` e
+`SMTP_PASSWORD` nas configurações da aplicação; mantenha credenciais/segredos no
+Azure Key Vault (preferencialmente por referências do App Service), não em
+variáveis do workflow. O PostgreSQL deve aceitar conexões da aplicação com TLS
+e regras de rede restritas. Este pipeline provisiona/deploya somente DEV; HML e
+PROD devem usar ambientes GitHub separados, identidades OIDC e aprovações de
+proteção antes de habilitar deploy.
 
 ## Authentication
 
 - `POST /api/v1/auth/register` creates a `USER` account only.
+- Registration returns `202 Accepted` in pending state and does not return
+  tokens. The user must confirm the code sent by email before logging in.
+- `POST /api/v1/auth/verification/confirm` confirms a current 6-digit code;
+  `POST /api/v1/auth/verification/resend` requests a new code. A code is valid
+  for 5 minutes, resend is available after 30 seconds, and account
+  limits allow at most 5 attempts per challenge and 5 sends per hour.
+- Verification codes are stored as HMAC-SHA256 using
+  `VERIFICATION_CODE_PEPPER`; raw codes are not included in API responses or
+  application logs.
 - `POST /api/v1/auth/login` returns a short-lived JWT access token and a
   rotating opaque refresh token.
 - `POST /api/v1/auth/refresh` rotates a refresh token. Reuse of a revoked token
@@ -81,6 +94,9 @@ aprovações de proteção antes de habilitar deploy.
 - New passwords must contain at least 8 characters, including an uppercase
   letter, a lowercase letter, a number, and a non-whitespace special character.
   Passwords longer than 72 UTF-8 bytes are rejected; they are never truncated.
+- Existing accounts are migrated to unverified, existing refresh sessions are
+  revoked, and legacy access JWTs are rejected. Microsoft Entra ID is not part
+  of the local verification flow.
 
 The public registration endpoint cannot assign `ADMIN` or `MANAGER`. Provision
 privileged accounts through a controlled administrative process. All other API

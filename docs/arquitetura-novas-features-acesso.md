@@ -15,10 +15,10 @@ Adicionar uma etapa de elegibilidade e verificação ao fluxo atual de autentica
 | --- | --- | --- | --- |
 | REQ-AUTH-006 | Exigir e-mail corporativo | Aceitar somente endereços cujo domínio seja exatamente `telefonica.com`, como `YamiSukehiro@telefonica.com`; rejeitar outros domínios | Implementado no cadastro e login |
 | REQ-AUTH-007 | Validar complexidade da senha | Mínimo de 8 caracteres, com maiúscula, minúscula, número e caractere especial; rejeitar acima de 72 bytes UTF-8 sem truncar | Implementado |
-| REQ-AUTH-008 | Confirmar e-mail | Código válido por 5 minutos; novo envio após 30 segundos; confirmação obrigatória antes do acesso | Planejado |
+| REQ-AUTH-008 | Confirmar e-mail | Código de 6 dígitos, válido por 5 minutos; cooldown de 30 segundos; confirmação obrigatória antes do acesso | Implementado no repositório; validação pendente |
 | REQ-AUTH-009 | Validar o fluxo | Usar Postman para chamadas à API e SQL para conferir estado persistido, sem consultar segredos | Planejado |
 
-Os requisitos REQ-AUTH-006 e REQ-AUTH-007 foram implementados. A confirmação por e-mail e sua validação operacional continuam pendentes.
+Os requisitos REQ-AUTH-006 e REQ-AUTH-007 foram implementados. O fluxo local de confirmação por e-mail está no repositório; o aceite operacional continua pendente. Microsoft Entra ID permanece fora do escopo desta entrega.
 
 ## Visão de fluxo da nova funcionalidade
 

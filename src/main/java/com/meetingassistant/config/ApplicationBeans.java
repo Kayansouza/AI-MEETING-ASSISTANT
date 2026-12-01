@@ -8,7 +8,7 @@ import java.security.SecureRandom;
 import java.time.Clock;
 
 @Configuration
-@EnableConfigurationProperties(JwtProperties.class)
+@EnableConfigurationProperties({JwtProperties.class, EmailVerificationProperties.class})
 public class ApplicationBeans {
 
     @Bean

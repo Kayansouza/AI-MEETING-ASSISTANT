@@ -2,13 +2,17 @@
 
 > Projeto interno. Esta pasta e a fonte oficial de requisitos, backlog, decisoes e roadmap.
 
-Atualizado em: 26/11/2026
+Atualizado em: 01/12/2026
 
 ## Documentos
 
 - [Visao do produto](./produto.md)
 - [Business case e plano de piloto](./business-case-piloto.md)
 - [Arquitetura e proximos passos para analise](./arquitetura-e-proximos-passos.md)
+- [Status de desenvolvimento e entregas](./status-desenvolvimento.md)
+- [Especificacao de implementacao REQ-AUTH-008](./especificacao-req-auth-008.md)
+- [Especificacao de validacao REQ-AUTH-009](./especificacao-req-auth-009.md)
+- [Evidencias de execucao REQ-AUTH-008](./qa/req-auth-008-execution-evidence.md)
 - [Arquitetura das novas funcionalidades de acesso](./arquitetura-novas-features-acesso.md)
 - [Requisitos](./requisitos.md)
 - [Análise e matriz de QA](./analise-qa.md)
@@ -22,11 +26,12 @@ Atualizado em: 26/11/2026
 
 ## Estado atual
 
-**Fase atual do produto: Fase 1 - MVP (em andamento).** O desenvolvimento atual entrega o fluxo basico de identidade e autenticacao. A Fase 1 visa um piloto com uma equipe; Blob Storage, OpenAI e Entra ID ainda precisam ser integrados. Os demais contextos estao previstos na arquitetura, mas ainda nao possuem endpoints ou casos de uso implementados.
+**Fase atual do produto: Fase 1 - MVP (em andamento).** O desenvolvimento atual entrega o fluxo basico de identidade e autenticacao. A Fase 1 visa um piloto com uma equipe; Blob Storage, OpenAI e Entra ID ainda precisam ser integrados. Os demais contextos estao previstos na arquitetura, mas ainda nao possuem endpoints ou casos de uso implementados. Consulte [Status de desenvolvimento e entregas](./status-desenvolvimento.md) para distinguir implementação no repositório de deploy confirmado.
 
 | Capacidade | Estado |
 | --- | --- |
 | Registro, login e renovacao de sessao | Implementada |
+| Verificacao de e-mail antes do acesso | Implementada no codigo; validacao automatizada e operacional pendente |
 | Controle de papeis e rotas protegidas | Implementada |
 | Organizacao e tenant | Planejada |
 | Reunioes e participantes | Planejada |

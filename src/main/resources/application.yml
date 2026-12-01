@@ -1,6 +1,15 @@
 spring:
   application:
     name: meeting-assistant
+  mail:
+    host: ${SMTP_HOST:localhost}
+    port: ${SMTP_PORT:587}
+    username: ${SMTP_USERNAME:}
+    password: ${SMTP_PASSWORD:}
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
+      mail.smtp.starttls.required: true
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/meeting_assistant}
     username: ${DB_USERNAME}
@@ -19,3 +28,6 @@ security:
     audience: meeting-assistant-api
     access-token-ttl: 15m
     refresh-token-ttl: 30d
+  email-verification:
+    code-pepper: ${VERIFICATION_CODE_PEPPER}
+    from: ${VERIFICATION_EMAIL_FROM}

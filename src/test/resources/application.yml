@@ -17,3 +17,6 @@ security:
     audience: meeting-assistant-api
     access-token-ttl: 15m
     refresh-token-ttl: 30d
+  email-verification:
+    code-pepper: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
+    from: no-reply@telefonica.com

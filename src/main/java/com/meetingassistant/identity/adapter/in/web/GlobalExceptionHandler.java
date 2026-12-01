@@ -6,6 +6,7 @@ import com.meetingassistant.identity.application.InvalidCredentialsException;
 import com.meetingassistant.identity.application.InvalidRefreshTokenException;
 import com.meetingassistant.identity.application.PasswordTooLongException;
 import com.meetingassistant.identity.application.PasswordPolicyViolationException;
+import com.meetingassistant.identity.application.VerificationFailedException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -30,6 +31,12 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiError> handleAuthenticationFailure(
             RuntimeException exception, HttpServletRequest request) {
         return error(HttpStatus.UNAUTHORIZED, exception.getMessage(), request);
+    }
+
+    @ExceptionHandler(VerificationFailedException.class)
+    public ResponseEntity<ApiError> handleVerificationFailure(
+            VerificationFailedException exception, HttpServletRequest request) {
+        return error(HttpStatus.BAD_REQUEST, exception.getMessage(), request);
     }
 
     @ExceptionHandler(PasswordTooLongException.class)

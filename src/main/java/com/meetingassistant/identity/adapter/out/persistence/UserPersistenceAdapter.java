@@ -21,7 +21,7 @@ public class UserPersistenceAdapter implements UserAccountRepository {
     @Override
     public AccountUser save(AccountUser user) {
         UserEntity entity = new UserEntity(user.id(), user.email(), user.passwordHash(), user.role(),
-                user.enabled(), user.createdAt());
+                user.enabled(), user.createdAt(), user.emailVerified(), user.emailVerifiedAt());
         return toDomain(repository.saveAndFlush(entity));
     }
 
@@ -36,12 +36,17 @@ public class UserPersistenceAdapter implements UserAccountRepository {
     }
 
     @Override
+    public Optional<AccountUser> findByEmailForUpdate(String email) {
+        return repository.findByEmailForUpdate(email).map(UserPersistenceAdapter::toDomain);
+    }
+
+    @Override
     public boolean existsByEmail(String email) {
         return repository.existsByEmail(email);
     }
 
     private static AccountUser toDomain(UserEntity entity) {
         return new AccountUser(entity.getId(), entity.getEmail(), entity.getPasswordHash(), entity.getRole(),
-                entity.isEnabled(), entity.getCreatedAt());
+                entity.isEnabled(), entity.getCreatedAt(), entity.isEmailVerified(), entity.getEmailVerifiedAt());
     }
 }

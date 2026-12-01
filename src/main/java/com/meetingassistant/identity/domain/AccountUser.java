@@ -9,5 +9,11 @@ public record AccountUser(
         String passwordHash,
         AccountRole role,
         boolean enabled,
-        Instant createdAt) {
+        Instant createdAt,
+        boolean emailVerified,
+        Instant emailVerifiedAt) {
+
+    public AccountUser verifyEmail(Instant verifiedAt) {
+        return new AccountUser(id, email, passwordHash, role, enabled, createdAt, true, verifiedAt);
+    }
 }

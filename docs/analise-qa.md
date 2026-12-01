@@ -7,14 +7,14 @@
 
 O fluxo funcional presente no codigo e identidade: cadastro, login, refresh token, logout e autorizacao JWT por papel. Organizacao/tenant, reunioes, transcricoes, atas/IA, dashboard, busca e auditoria aparecem como requisitos e pastas de arquitetura, mas ainda nao possuem casos de uso executaveis. Para esses contextos, os cenarios abaixo sao criterios de aceite a implementar, nao testes que possam passar no estado atual.
 
-O principal bloqueio de seguranca e a verificacao de e-mail: ela e requisito confirmado, mas nao esta implementada. O cadastro grava a conta como `enabled=true`, nao existe estado/codigo de verificacao nem endpoint de confirmacao, e o login nao exige verificacao. Portanto, o comportamento atual permite acesso antes da confirmacao exigida.
+Nota de atualizacao: a verificacao local por e-mail foi adicionada ao repositorio, incluindo estado pendente, endpoints, bloqueios de autenticacao e migracao. Essa implementacao ainda nao foi compilada/testada nesta sessao nem validada em PostgreSQL real ou ambiente QA; ate essas evidencias existirem, nao considerar o risco encerrado.
 
 ## 2. Estado da validacao
 
 | Item | Resultado |
 |---|---|
-| Testes existentes no repositorio | Dois arquivos: `AuthServiceTest` e `AuthFlowIntegrationTest`. Os relatorios ja presentes em `target/surefire-reports` registram 11 testes, sem falhas ou skips. |
-| Reexecucao nesta analise | Nao executada: `mvn` nao esta disponivel no PATH e nao foi encontrado Maven Wrapper na raiz. |
+| Testes no repositorio | `AuthServiceTest`, `AuthFlowIntegrationTest`, `EmailVerificationServiceTest` e `EmailVerificationMigrationTest`. Os relatorios antigos em `target/surefire-reports` nao representam os novos testes. |
+| Reexecucao nesta sessao | Bloqueada: `mvn`/Java nao estao disponiveis no PATH e nao foi encontrado Maven Wrapper. Nenhum teste foi executado. |
 | Infra de integracao | Docker CLI/daemon indisponivel. O perfil de teste usa H2 em modo PostgreSQL; nao substitui validacao contra PostgreSQL real, especialmente para locking e concorrencia. |
 | Testes de browser | Node.js indisponivel. O backend observado e API-only; testes de browser nao sao necessarios para os endpoints atuais. |
 | Carga | Nenhuma suite ou meta de capacidade encontrada. Volume, concorrencia e SLOs ainda precisam de aprovacao do produto. |
@@ -279,7 +279,7 @@ Os limites de latencia, concorrencia, duracao e taxa de erro devem ser aprovados
 
 | Severidade | Achado | Evidencia / impacto | Recomendacao de QA |
 |---|---|---|---|
-| **Critica - P0** | Verificacao de email nao implementada | `AuthService.register` cria conta habilitada; nao ha estado/codigo/endpoint de confirmacao. Login aceita usuario sem verificacao. Contradiz requisito de bloquear acesso antes de confirmar. | Bloquear release que afirme cumprir REQ-AUTH-008; implementar estado pendente e teste de integracao que prove login/API negados antes e permitidos depois da confirmacao. |
+| **Critica - P0** | Verificacao de email sem evidencia de validacao | O fluxo foi implementado no repositorio, mas o build/teste, a migracao PostgreSQL, o locking concorrente e o QA manual nao foram comprovados nesta execucao. | Bloquear release que afirme cumprir REQ-AUTH-008 ate testes automatizados, migracao em PostgreSQL e cenarios QA passarem. |
 | **Alta - P0** | Requisitos e historias descrevem estados divergentes | `requisitos.md` marca cadastro/login implementados e a verificacao pendente, enquanto `historias.md` registra cadastro/verificacao planejados e diz que o cadastro atual ainda nao aplica as regras. | Consolidar fonte de verdade e criterios de aceite para evitar fechar QA contra comportamento antigo. |
 | **Alta** | Tokens JWT emitidos podem continuar aceitos apos desativacao ou mudanca de papel | JWT e validado sem consultar estado atual do usuario; uma conta desativada ou rebaixada pode manter acesso pelo TTL de 15 minutos. | Decidir explicitamente janela de revogacao; testar token preexistente apos desativacao/revogacao e mudanca de papel. |
 | **Alta** | Refresh/replay depende de concorrencia e semantica de banco | Implementacao usa lock pessimista e revoga familia; os testes presentes nao cobrem duas renovacoes simultaneas nem PostgreSQL real. | Cobrir corrida com PostgreSQL; comprovar que nenhum token filho permanece valido apos replay e observar deadlocks/timeout. |

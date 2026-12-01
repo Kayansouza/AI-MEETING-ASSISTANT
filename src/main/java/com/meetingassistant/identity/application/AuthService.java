@@ -3,21 +3,20 @@ package com.meetingassistant.identity.application;
 import com.meetingassistant.config.JwtProperties;
 import com.meetingassistant.identity.adapter.in.web.dto.AuthResponse;
 import com.meetingassistant.identity.adapter.in.web.dto.LoginRequest;
-import com.meetingassistant.identity.adapter.in.web.dto.RegisterRequest;
 import com.meetingassistant.identity.adapter.in.web.dto.UserResponse;
 import com.meetingassistant.identity.adapter.out.security.UserPrincipal;
 import com.meetingassistant.identity.application.port.out.AccessTokenIssuer;
 import com.meetingassistant.identity.application.port.out.RefreshSessionRepository;
 import com.meetingassistant.identity.application.port.out.UserAccountRepository;
-import com.meetingassistant.identity.domain.AccountRole;
 import com.meetingassistant.identity.domain.AccountUser;
 import com.meetingassistant.identity.domain.CorporateEmailPolicy;
 import com.meetingassistant.identity.domain.RefreshSession;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,14 +32,14 @@ import java.util.Base64;
 import java.util.HexFormat;
 import java.util.Locale;
 import java.util.UUID;
-import java.util.Arrays;
 
 @Service
 public class AuthService {
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(AuthService.class);
+
     private final UserAccountRepository users;
     private final RefreshSessionRepository refreshSessions;
-    private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
     private final AccessTokenIssuer accessTokenIssuer;
     private final JwtProperties jwtProperties;
@@ -51,7 +50,6 @@ public class AuthService {
     public AuthService(
             UserAccountRepository users,
             RefreshSessionRepository refreshSessions,
-            PasswordEncoder passwordEncoder,
             AuthenticationManager authenticationManager,
             AccessTokenIssuer accessTokenIssuer,
             JwtProperties jwtProperties,
@@ -60,31 +58,12 @@ public class AuthService {
             PlatformTransactionManager transactionManager) {
         this.users = users;
         this.refreshSessions = refreshSessions;
-        this.passwordEncoder = passwordEncoder;
         this.authenticationManager = authenticationManager;
         this.accessTokenIssuer = accessTokenIssuer;
         this.jwtProperties = jwtProperties;
         this.secureRandom = secureRandom;
         this.clock = clock;
         this.transactionTemplate = new TransactionTemplate(transactionManager);
-    }
-
-    @Transactional
-    public UserResponse register(RegisterRequest request) {
-        String email = normalizeEmail(request.email());
-        if (!CorporateEmailPolicy.accepts(email)) {
-            throw new InvalidCorporateEmailException();
-        }
-        validatePassword(request.password());
-        if (users.existsByEmail(email)) {
-            throw new EmailAlreadyRegisteredException();
-        }
-
-        Instant now = clock.instant();
-        AccountUser user = new AccountUser(UUID.randomUUID(), email, passwordEncoder.encode(request.password()),
-                AccountRole.USER, true, now);
-        users.save(user);
-        return toUserResponse(user);
     }
 
     @Transactional
@@ -103,7 +82,7 @@ public class AuthService {
 
         UserPrincipal principal = (UserPrincipal) authentication.getPrincipal();
         AccountUser user = users.findById(principal.userId())
-                .filter(AccountUser::enabled)
+                .filter(account -> account.enabled() && account.emailVerified())
                 .orElseThrow(InvalidCredentialsException::new);
         return createAuthResponse(user, UUID.randomUUID());
     }
@@ -146,7 +125,11 @@ public class AuthService {
         AccountUser user = users.findById(current.userId())
                 .filter(AccountUser::enabled)
                 .orElse(null);
-        if (user == null || !CorporateEmailPolicy.accepts(user.email())) {
+        if (user == null || !CorporateEmailPolicy.accepts(user.email())
+                || !user.emailVerified()) {
+            if (user != null && !user.emailVerified()) {
+                LOGGER.warn("Refresh denied for unverified accountId={}", user.id());
+            }
             refreshSessions.revokeFamily(current.familyId(), now);
             return new RotationResult(null);
         }
@@ -193,32 +176,6 @@ public class AuthService {
 
     private static String normalizeEmail(String email) {
         return email.trim().toLowerCase(Locale.ROOT);
-    }
-
-    private static void validatePassword(String password) {
-        if (exceedsBcryptByteLimit(password)) {
-            throw new PasswordTooLongException();
-        }
-        int[] codePoints = password.codePoints().toArray();
-        if (codePoints.length < 8) {
-            throw new PasswordPolicyViolationException("Password must contain at least 8 characters");
-        }
-
-        boolean hasUppercase = Arrays.stream(codePoints).anyMatch(Character::isUpperCase);
-        boolean hasLowercase = Arrays.stream(codePoints).anyMatch(Character::isLowerCase);
-        boolean hasNumber = Arrays.stream(codePoints).anyMatch(Character::isDigit);
-        boolean hasSpecial = Arrays.stream(codePoints).anyMatch(AuthService::isSpecialCharacter);
-        if (!hasUppercase || !hasLowercase || !hasNumber || !hasSpecial) {
-            throw new PasswordPolicyViolationException(
-                    "Password must include an uppercase letter, a lowercase letter, a number, "
-                            + "and a special character");
-        }
-    }
-
-    private static boolean isSpecialCharacter(int codePoint) {
-        return !Character.isLetterOrDigit(codePoint)
-                && !Character.isWhitespace(codePoint)
-                && !Character.isISOControl(codePoint);
     }
 
     private static boolean exceedsBcryptByteLimit(String password) {

@@ -40,6 +40,7 @@ public class JwtTokenIssuerAdapter implements AccessTokenIssuer {
                 .id(UUID.randomUUID().toString())
                 .claim("user_id", user.id().toString())
                 .claim("roles", List.of(user.role().name()))
+                .claim("email_verified", user.emailVerified())
                 .build();
         JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();
         return encoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();

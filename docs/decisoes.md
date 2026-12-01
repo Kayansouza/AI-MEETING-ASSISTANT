@@ -58,23 +58,48 @@ A integracao com modelo sera abstraida por uma porta da aplicacao. Respostas ser
 
 ## DEC-008 - Elegibilidade de cadastro
 
-Status: Implementado para cadastro, login, renovacao e validacao de JWT; a confirmacao de e-mail continua pendente conforme DEC-009.
+Status: Implementado para cadastro, login, renovacao e validacao de JWT; ver DEC-009 e DEC-AUTH-008-A/B/C para verificacao de e-mail.
 
 O acesso a automacao deve ser exclusivo para usuarios com e-mail do dominio corporativo exato `telefonica.com`, como `YamiSukehiro@telefonica.com`. E-mails de outros dominios, aliases e subdominios nao sao aceitos. A comparacao do dominio nao diferencia maiusculas de minusculas. A senha deve conter pelo menos 8 caracteres, incluindo maiuscula, minuscula, numero e caractere especial.
 
 ## DEC-009 - Verificacao de e-mail
 
-Status: Requisito informado; implementacao pendente.
+Status: Aprovada; implementacao local presente, aceite final condicionado a testes e validacao de QA.
 
-O usuario deve confirmar um codigo recebido por e-mail antes de acessar a automacao. O codigo expira em 5 minutos e novo envio pode ser solicitado depois de 30 segundos.
-
-Pendente de decisao: formato/tamanho do codigo, limites de tentativas e reenvios, comportamento de codigos anteriores, mecanismo seguro de armazenamento e tratamento de contas/sessoes existentes.
+O usuario deve confirmar um codigo recebido por e-mail antes de acessar a automacao. O codigo expira 5 minutos apos o envio e novo envio pode ser solicitado depois de 30 segundos. Os parametros complementares aprovados estao registrados em DEC-AUTH-008-A/B/C.
 
 ## DEC-010 - Validacao da API de autenticacao
 
 Status: Abordagem de validacao informada.
 
 Os fluxos devem ser exercitados pelo Postman e o estado persistido deve ser conferido com SQL, sem expor senhas ou codigos de verificacao.
+
+## DEC-AUTH-008-A - Formato e limites do codigo
+
+Status: Aprovada pelo solicitante.
+
+- Codigo numerico de 6 digitos.
+- Ate 5 tentativas por desafio.
+- Ate 5 envios por conta em uma janela de 60 minutos, alem do cooldown obrigatorio de 30 segundos.
+- Reenvios e respostas permanecem uniformes para nao confirmar a existencia/estado da conta.
+
+## DEC-AUTH-008-B - Desafio anterior e falha de entrega
+
+Status: Aprovada pelo solicitante.
+
+- Um unico desafio ativo por conta.
+- A criacao de um novo desafio invalida o anterior.
+- A falha do provedor nao verifica a conta; a conta permanece pendente e pode recuperar o fluxo com novo pedido apos o cooldown.
+- O codigo e armazenado como HMAC-SHA256 usando pepper de configuracao; o valor bruto so e entregue ao adaptador de e-mail.
+
+## DEC-AUTH-008-C - Contas preexistentes e identidade
+
+Status: Aprovada pelo solicitante para a transicao de contas existentes.
+
+- Todas as contas existentes sao tratadas como nao verificadas na migracao.
+- Refresh sessions existentes sao revogadas.
+- JWTs antigos sao rejeitados pelo validador, que exige `email_verified=true`.
+- Microsoft Entra ID nao foi decidido por esta aprovacao e permanece fora do escopo desta entrega; DEC-017 continua pendente.
 
 ## DEC-011 - Limite maximo de senha
 

@@ -13,5 +13,7 @@ public interface UserAccountRepository {
 
     Optional<AccountUser> findByEmail(String email);
 
+    Optional<AccountUser> findByEmailForUpdate(String email);
+
     boolean existsByEmail(String email);
 }
