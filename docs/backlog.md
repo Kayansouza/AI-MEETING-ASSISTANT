@@ -1,6 +1,6 @@
 # Backlog Priorizado
 
-> Os itens detalhados e suas dependências estão em [Arquitetura e Próximos Passos](./arquitetura-e-proximos-passos.md). As prioridades abaixo são propostas para análise; não representam aprovação de escopo.
+> Os itens detalhados e suas dependências estão em [Arquitetura e Próximos Passos](./arquitetura-e-proximos-passos.md). As prioridades abaixo orientam o planejamento; direções expressamente informadas pelo Product Owner, como o marco de janeiro, estão registradas em [decisoes.md](./decisoes.md).
 >
 > O desenho focado somente nas novas funcionalidades de acesso está em [Arquitetura das Novas Funcionalidades de Acesso](./arquitetura-novas-features-acesso.md).
 >
@@ -37,8 +37,9 @@
 | BL-PILOT-001 | Definir equipe piloto e linha de base | Aguardando definicao | Selecionar equipe, volume/período de amostra, medir fluxo AS-IS e aprovar métricas |
 | BL-PILOT-002 | Implementar fluxo fim a fim para piloto | Nao iniciado | Reuniao, upload, processamento, rascunho, revisao, aprovacao e exportacao controlada |
 | BL-PILOT-003 | Preparar operacao assistida do piloto | Nao iniciado | Definir suporte, monitoramento, treinamento, feedback e contingencia |
-| BL-PILOT-004 | Avaliar gate de expansao | Nao iniciado | Comparar resultados com metas e deliberar expandir, corrigir, estender ou parar |
+| BL-PILOT-004 | Avaliar gate de expansao | Nao iniciado | Apos BL-PILOT-006, comparar resultados com metas e deliberar expandir, corrigir, estender ou parar; nao expandir sem gate aprovado |
 | BL-PILOT-005 | Validar reuniao individual com automacao ativa localmente | Planejado pelo Product Owner | Depois de BL-020 implementado, o Product Owner inicia uma reuniao sozinho, ativa a automacao durante a sessao e revisa as anotacoes/detalhamento; registrar falhas e feedback sem afirmar teste concluido antes da execucao |
+| BL-PILOT-006 | Executar e testar o piloto ate janeiro de 2027 | Prazo informado pelo Product Owner; nao iniciado | Depende de BL-PILOT-001 a BL-PILOT-003, capacidades P0 do fluxo principal e BL-QA-005. Executar transcricao, geracao, revisao e aprovacao; registrar ambiente, cenarios, evidencias/resultados e decisao do gate. Dia exato pendente; REQ-MEETING-003 fica fora do escopo minimo |
 
 ## P1 - Operacao e seguranca
 
@@ -75,7 +76,7 @@
 
 | Faixa | Itens relacionados | Estado |
 | --- | --- | --- |
-| Fase 1 - MVP | BL-AUTH-003, BL-AUTH-004, BL-AUTH-006, BL-001 a BL-006, BL-020 a BL-021, BL-QA-001 a BL-QA-005, BL-PILOT-001 a BL-PILOT-005 | Em andamento; piloto de uma equipe |
+| Fase 1 - MVP | BL-AUTH-003, BL-AUTH-004, BL-AUTH-006, BL-001 a BL-006, BL-020 a BL-021, BL-QA-001 a BL-QA-005, BL-PILOT-001 a BL-PILOT-006 | Em andamento; piloto da equipe unica deve ser executado e testado ate janeiro de 2027 |
 | Fase 2 - Escala interna | BL-015, BL-007, BL-010, BL-018, BL-019 | Futuro; Service Bus, múltiplos workers, auditoria completa e Teams |
 | Fase 3 - Produto SaaS | BL-012, BL-016, BL-009 | Futuro; pgvector, Redis, API Management, billing, planos e quotas |
 | Fase 4 - Enterprise | BL-013, BL-017 | Futuro; RLS, banco dedicado, Azure OpenAI, LGPD e retenção configurável |
@@ -85,4 +86,4 @@
 | Geração por IA | NXT-018 a NXT-023 | Planejado |
 | Revisão, aprovação e exportação | NXT-024 a NXT-027 | Planejado |
 | Operação e evolução | NXT-028 a NXT-032 | Planejado |
-| Preparação e avaliação do piloto | BL-PILOT-001 a BL-PILOT-005 | Proposto; o Product Owner fará a validação local da reunião individual após a funcionalidade ser implementada |
+| Preparação e avaliação do piloto | BL-PILOT-001 a BL-PILOT-006 | Marco de janeiro de 2027 para testar o fluxo principal; validacao local de reuniao individual continua separada em BL-PILOT-005 |

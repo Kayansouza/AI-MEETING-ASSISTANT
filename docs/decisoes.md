@@ -158,3 +158,16 @@ Status: Direcao de produto informada; modelo de papeis e detalhes de distribuica
 - Ainda precisam ser definidos o mapeamento dos cargos para os papeis/permissoes atuais, o escopo dos destinatarios, o canal de distribuicao e se rascunhos podem ser enviados.
 
 Esta decisao nao confirma implementacao. O desenvolvimento depende da aprovacao dos detalhes pendentes e deve respeitar o escopo da Fase 1.
+
+## DEC-019 - Marco do piloto testado ate janeiro de 2027
+
+Status: Prazo e escopo minimo informados pelo Product Owner; dia exato e amostra pendentes.
+
+- O piloto da Fase 1 deve ser executado e testado ate janeiro de 2027 com uma equipe.
+- O escopo minimo confirmado e o fluxo principal: envio de transcricao, geracao da ata, revisao humana e aprovacao.
+- A reuniao individual com automacao ativa durante a sessao (REQ-MEETING-003) nao e requisito para este marco e permanece como demanda separada.
+- A entrega so pode ser declarada concluida com cenarios executados, resultados/evidencias registrados e decisao do gate documentada. Teste realizado nao significa automaticamente aprovacao para expandir.
+- O prazo nao dispensa o gate de QA nem autoriza ignorar bloqueios de seguranca, privacidade ou isolamento.
+- O dia exato, a amostra minima e o ambiente de teste ainda precisam ser definidos.
+
+Este marco tem prioridade sobre o cronograma indicativo de seis meses registrado em DEC-014 e no [roadmap](./roadmap.md). Ele nao declara que desenvolvimento, deploy ou testes ja ocorreram.

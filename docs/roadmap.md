@@ -1,6 +1,6 @@
 # Roadmap do ATA AI
 
-> **Fase atual: Fase 1 - MVP (em andamento).** As fases abaixo representam a direção de produto informada pelo Product Owner. A agenda de seis meses é uma proposta relativa para construir e avaliar a Fase 1, não um compromisso de prazo.
+> **Fase atual: Fase 1 - MVP (em andamento).** As fases abaixo representam a direção de produto informada pelo Product Owner. O piloto da equipe unica deve ser executado e testado ate janeiro de 2027; o cronograma indicativo de seis meses fica subordinado a esse marco. O dia exato e a capacidade da equipe ainda precisam ser confirmados.
 
 ## Fase 1 - MVP
 
@@ -78,7 +78,7 @@
 
 ## Cronograma indicativo de seis meses para a Fase 1
 
-Os meses contam a partir da aprovação do plano e da disponibilidade da equipe. Confirmar capacidade, dependências e marcos com o sponsor antes de assumir datas.
+Os meses contam a partir da aprovação do plano e da disponibilidade da equipe. Este cronograma permanece indicativo, mas nao altera o marco prioritario informado pelo Product Owner: executar e testar o fluxo principal do piloto ate janeiro de 2027.
 
 | Período | Foco | Entregas propostas | Gate / critério de saída |
 | --- | --- | --- | --- |
@@ -87,11 +87,13 @@ Os meses contam a partir da aprovação do plano e da disponibilidade da equipe.
 | Mês 3 | Reuniões e captura | Criar/consultar reuniões; implementar upload privado de transcrições, metadados e estados | Testes comprovam acesso autorizado e tratamento observável de falhas |
 | Mês 4 | Geração com OpenAI | Integrar OpenAI; gerar rascunho estruturado com evidências; validar resultados e limites de custo | Casos de avaliação passam a rubrica; resultado não validado não é apresentado como ata |
 | Mês 5 | Revisão e prontidão | Implementar revisão, correção, versões, aprovação e exportação acordada; instrumentar telemetria e suporte | Product Owner, equipe piloto, segurança/privacidade e operação aprovam prontidão |
-| Mês 6 | Piloto e decisão | Executar piloto com uma equipe; medir adoção, tempo, qualidade, custo, falhas e feedback | Decidir expandir para Fase 2, estender/corrigir o piloto ou interromper |
+| Marco do Product Owner - janeiro de 2027 | Piloto e teste do fluxo principal | Executar com uma equipe o fluxo de transcricao, geracao, revisao humana e aprovacao; registrar cenarios, resultados, evidencias e falhas | Gate de QA atendido ou excecoes formalmente aprovadas pelos responsaveis de produto e seguranca; resultado do gate documentado |
+| Mês 6 | Avaliação e decisão de expansão | Consolidar métricas, qualidade, custo, falhas e feedback do piloto | Decidir expandir para Fase 2, estender/corrigir o piloto ou interromper |
 
 ## Regras de transição
 
 - Não iniciar a expansão interna da Fase 2 sem avaliar os gates do piloto.
 - Não antecipar componentes de fases posteriores sem aprovação explícita e justificativa de produto.
+- O marco de janeiro cobre o fluxo principal de transcricao enviada, geracao, revisao e aprovacao; a reuniao individual com automacao ativa durante a sessao (REQ-MEETING-003) continua fora desse escopo minimo.
 - Se prazo ou capacidade forem insuficientes, renegociar cronograma/escopo; não remover revisão humana, controles mínimos de acesso ou avaliação de privacidade.
 - A arquitetura geral e a lista detalhada de tarefas estão em [Arquitetura e Próximos Passos](./arquitetura-e-proximos-passos.md); critérios do piloto estão em [Business Case e Plano de Piloto](./business-case-piloto.md).

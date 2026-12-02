@@ -40,6 +40,18 @@ Feedback e requisitos informados:
 
 Acao: registrado em REQ-MINUTES-005, HIS-MINUTES-005, regras de negocio e backlog. Antes do desenvolvimento, definir como esses cargos correspondem aos papeis/permissoes do sistema e detalhar o escopo dos destinatarios e o canal de distribuicao. A regra nao esta confirmada como implementada.
 
+## FB-007 - Prazo para piloto testado
+
+Origem: Product Owner, 02/12/2026.
+
+Feedback e direcao de prazo:
+
+- O ATA AI deve ter um piloto executado e testado ate janeiro de 2027; o dia exato nao foi informado.
+- O escopo minimo confirmado para esse marco e o fluxo principal: envio de transcricao, geracao da ata, revisao humana e aprovacao.
+- A reuniao individual com automacao ativa durante a sessao (REQ-MEETING-003) nao faz parte do escopo minimo deste marco e continua como demanda separada.
+
+Acao: registrado como marco P0 em BL-PILOT-006 e DEC-019, com evidencias de teste e resultado do gate como condicoes para declarar a entrega concluida. O prazo nao significa que o piloto ja esteja pronto, implantado ou testado.
+
 ## FB-001 - Seguranca da sessao
 
 Origem: validacao tecnica interna.

@@ -3,12 +3,15 @@
 **Produto:** ATA AI  
 **Status:** proposta inicial para validação com a equipe piloto  
 **Estratégia informada pelo Product Owner:** iniciar com uma equipe em piloto e, após avaliação, expandir para outras equipes da empresa.
+**Marco informado pelo Product Owner:** piloto do fluxo principal executado e testado até janeiro de 2027; dia exato pendente.
 
 ## 1. Resumo executivo
 
 O ATA AI pretende apoiar a criação de atas corporativas a partir de transcrições de reuniões. A proposta é gerar um rascunho estruturado, com decisões e itens de ação rastreáveis às evidências da transcrição, para revisão humana antes de aprovação e distribuição.
 
 O produto será validado inicialmente com uma única equipe. O piloto deve medir economia de tempo, qualidade do rascunho, adoção e segurança antes de qualquer expansão. Benefícios e metas numéricas deste documento são hipóteses para aprovação, não resultados medidos.
+
+O marco minimo de janeiro de 2027 cobre o envio da transcricao, geracao da ata, revisao humana e aprovacao. A reuniao individual com automacao ativa durante a sessao (REQ-MEETING-003) permanece uma demanda separada e nao e pre-requisito deste marco. O piloto ainda nao esta confirmado como executado ou testado.
 
 ## 2. Problema atual
 
@@ -209,6 +212,14 @@ Antes do início, registrar número mínimo de reuniões/usuários e período de
 
 Não expandir apenas com base em satisfação; segurança, rastreabilidade e qualidade são gates obrigatórios.
 
+### Evidencia obrigatoria para o marco de janeiro de 2027
+
+- O fluxo principal do piloto foi executado com a equipe selecionada: transcricao enviada, ata gerada, revisada e aprovada.
+- Os cenarios de teste acordados foram executados; resultados, falhas, evidencias e ambiente de teste foram registrados.
+- O gate de QA de [analise-qa.md](./analise-qa.md) foi atendido; qualquer excecao a bloqueios criticos tem aprovacao formal dos responsaveis de produto e seguranca.
+- O Product Owner e os responsaveis do gate registraram a decisao sobre o piloto; executar testes, por si so, nao significa aprovacao para expandir.
+- O dia exato de janeiro e o tamanho minimo da amostra ainda precisam ser definidos.
+
 ## 12. Riscos iniciais
 
 | Risco | Probabilidade / impacto inicial | Mitigação proposta | Responsável sugerido |
@@ -239,6 +250,7 @@ Os IDs detalhados e estados oficiais permanecem no [backlog priorizado](./backlo
 | P0 | Enviar transcrição e acompanhar processamento | HIS-MEETING-001, REQ-MEETING-002 | Upload privado, validação, estado e falha recuperável |
 | P0 | Gerar rascunho estruturado com evidências | REQ-MINUTES-001, REQ-MINUTES-002 | Resultado validado e identificável como rascunho |
 | P0 | Revisar, editar, versionar e aprovar ata | HIS-MINUTES-001, HIS-MINUTES-003 | Revisão humana e histórico preservado |
+| P0 | Executar e testar o piloto do fluxo principal até janeiro de 2027 | BL-PILOT-006 | Cenários executados com resultados/evidências registrados e gate formalizado |
 | P1 | Exportar ata aprovada | REQ-MINUTES-004 | Distribuição controlada no formato aprovado |
 | P1 | Instrumentar métricas, feedback, suporte e custo | NXT-028 e métricas deste documento | Evidência suficiente para decisão de expansão |
 
@@ -268,6 +280,7 @@ O registro oficial permanece em [decisoes.md](./decisoes.md). Complementos deste
 | DEC-015 | Fluxo operacional AS-IS descrito é hipótese até entrevistas com a equipe | Pendente de validação |
 | DEC-016 | Adotar quatro fases; Fase 1 é o estágio atual | Direção informada pelo Product Owner |
 | DEC-017 | Usar Entra ID na Fase 1 e reconciliar com autenticação local/verificação de e-mail | Tecnologia indicada; desenho de identidade pendente |
+| DEC-019 | Executar e testar o fluxo principal do piloto até janeiro de 2027 | Direção informada pelo Product Owner; dia e amostra pendentes |
 
 Decisões de infraestrutura, provedor de IA, consentimento, retenção, amostra mínima e critérios finais de expansão continuam sujeitas a aprovação e aos processos internos pertinentes.
 
