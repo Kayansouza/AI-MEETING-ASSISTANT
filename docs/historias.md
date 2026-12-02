@@ -86,6 +86,23 @@ Criterios de aceite:
 
 Estado: Planejado.
 
+## HIS-MEETING-003 - Conduzir reuniao individual com automacao ativa
+
+Como usuario que conduz uma reuniao sozinho,
+quero iniciar a automacao para que ela acompanhe e analise o conteudo capturado durante a sessao,
+para receber anotacoes e um detalhamento ao terminar a reuniao.
+
+Critérios de aceite iniciais:
+
+- O usuario inicia explicitamente a sessao de reuniao com a automacao ativada.
+- Enquanto a sessao estiver ativa, o sistema registra/anota o conteudo que a fonte de captura suportada efetivamente fornecer.
+- Ao encerrar a sessao, o sistema apresenta um detalhamento baseado no conteudo capturado para revisao do usuario.
+- Falhas ou intervalos sem captura sao indicados; o sistema nao inventa conteudo para preencher lacunas.
+- O resultado permanece um rascunho revisavel e nao e tratado como ata aprovada automaticamente.
+- O teste manual do Product Owner sera feito localmente, em uma reuniao individual, depois que a funcionalidade estiver disponivel.
+
+Estado: Requisito informado; captura, fontes suportadas, controles de sessao, privacidade e criterio de conclusao ainda precisam de detalhamento.
+
 ## HIS-MEETING-001 - Submeter transcricao
 
 Como usuario de uma organizacao,
@@ -175,3 +192,20 @@ Criterios de aceite:
 - A acao e registrada conforme a politica de auditoria.
 
 Estado: Planejado.
+
+## HIS-MINUTES-005 - Acessar recursos da equipe e distribuir atas
+
+Como Gerente, Gestor, especialista ou diretor autorizado,
+quero acessar os recursos de negocio da minha equipe/tenant e escolher destinatarios para distribuir uma ata/minuta quantas vezes forem necessarias,
+para que a equipe possa consultar o documento e eu possa reenviar quando preciso.
+
+Criterios de aceite:
+
+- O usuario autorizado tem acesso aos recursos de negocio somente dentro da propria equipe/tenant.
+- O usuario pode selecionar os destinatarios de cada envio.
+- O usuario pode enviar novamente a mesma ata/minuta sem limite funcional de reenvios.
+- Cada envio fica registrado sem substituir ou apagar registros anteriores.
+- O sistema nao concede acesso a recursos de outros tenants nem administracao global por causa deste acesso gerencial.
+- O acesso so pode ser concedido depois de aprovado o mapeamento dos cargos para os papeis/permissoes do sistema.
+
+Estado: Requisito informado; mapeamento de papeis, escopo de destinatarios, canal de distribuicao e permissao para distribuir rascunhos pendentes. Nao implementado.

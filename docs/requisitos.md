@@ -113,13 +113,43 @@ Regras:
 - Validar que conta nao confirmada nao consegue autenticar.
 - Consultas SQL devem verificar estado e metadados sem expor senha, codigo ou segredo.
 
-Estado: Planejado; a validacao manual em ambiente QA ainda nao foi executada.
+Estado: Planejado; o Product Owner executara a validacao manual na maquina local. A execucao ainda nao foi realizada.
+
+### REQ-MEETING-003 - Analisar reuniao individual com automacao ativa
+
+O usuario deve poder iniciar uma reuniao individual com a automacao ativada durante a sessao. Enquanto a sessao estiver ativa, o sistema deve analisar o conteudo capturado e registrar anotacoes; ao final, deve apresentar um detalhamento do material capturado para revisao do usuario.
+
+Regras e criterios iniciais:
+
+- A automacao deve estar associada a uma sessao de reuniao iniciada pelo usuario, sem pressupor captura continua fora dessa sessao.
+- O resultado deve refletir somente o conteudo realmente capturado; periodos sem captura ou falhas devem ser identificados, nao preenchidos por inferencia.
+- As anotacoes e o detalhamento devem ser apresentados como material sujeito a revisao humana, nao como registro automaticamente aprovado.
+- O cenario de validacao informado e uma reuniao conduzida pelo proprio usuario, sozinho, com a automacao ativa durante a sessao.
+- A captura de audio/conteudo, inicio/fim, pausa/retomada, formatos, estados de falha, armazenamento, retencao e controles/avisos de privacidade ainda precisam de especificacao antes da implementacao.
+
+Estado: Requisito informado pelo Product Owner; especificacao funcional e tecnica pendente.
+
+### REQ-MINUTES-005 - Acesso gerencial e distribuicao de atas
+
+Gerentes, gestores, especialistas e diretores devem ter acesso total aos recursos de negocio da propria equipe/tenant e poder distribuir atas/minutas aos destinatarios que escolherem, sem limite funcional de reenvios.
+
+Regras e criterios iniciais:
+
+- O acesso fica restrito a equipe/tenant do usuario e nao concede acesso a outros tenants nem administracao global do sistema.
+- Cada envio deve ser registrado e permitir identificar a ata/minuta e os destinatarios envolvidos.
+- Um novo envio nao deve substituir ou apagar o historico dos envios anteriores.
+- O mapeamento dos cargos para os papeis/permissoes atuais do sistema ainda precisa ser aprovado antes da implementacao.
+- O escopo permitido dos destinatarios, o canal de distribuicao e se rascunhos podem ser distribuidos ainda precisam ser definidos.
+
+Estado: Requisito de negocio informado; detalhamento de acesso e distribuicao pendente. Nao confirmado como implementado.
 
 ## Requisitos planejados
 
 | ID | Requisito | Prioridade |
 | --- | --- | --- |
 | REQ-AUTH-009 | Validar fluxo de cadastro e verificacao via Postman e SQL | P0 |
+| REQ-MEETING-003 | Analisar reuniao individual com automacao ativa e apresentar anotacoes/detalhamento ao final | P0; especificacao pendente |
+| REQ-MINUTES-005 | Acesso gerencial restrito ao tenant e distribuicao repetida de atas com registro de cada envio | P0; detalhamento pendente |
 | REQ-TENANT-001 | Vincular usuarios e recursos a tenants | P0 |
 | REQ-MEETING-001 | Criar reunioes e participantes | P0 |
 | REQ-MEETING-002 | Receber transcricoes por upload seguro | P0 |

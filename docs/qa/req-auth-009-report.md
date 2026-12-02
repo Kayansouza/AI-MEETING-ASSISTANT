@@ -11,6 +11,7 @@
 | Ambiente de validacao | Execucao exclusivamente local (`localhost`); nao iniciada nesta revisao. |
 | Conta/email controlado e SMTP sink | Configuracao local ainda precisa ser feita; nao usar caixa corporativa nem SMTP externo. |
 | Acesso SQL read-only | Usuario local read-only ainda precisa ser configurado/disponibilizado. |
+| Responsavel pela execucao manual | Product Owner, na propria maquina local; execucao ainda nao iniciada. |
 | Decisoes | DEC-AUTH-008-A/B/C estao aprovadas e registradas; Microsoft Entra ID permanece fora do escopo. |
 | Decisao de execucao | Execucao HTTP/SQL local pendente. Nenhuma chamada HTTP ou consulta ao banco foi feita nesta revisao. |
 
@@ -29,6 +30,8 @@
 ## Resultado por cenario
 
 **Bloqueio geral:** nenhum cenario abaixo foi executado. Os resultados esperados sao criterios para uma execucao futura, nao aprovacao. Para iniciar localmente, iniciar API e PostgreSQL descartavel em localhost, configurar SMTP sink local sem relay externo, preparar fixtures descartaveis pelo procedimento aprovado, habilitar usuario SQL read-only e identificar um commit candidato apos testes automatizados. Nenhum endpoint ou banco remoto deve ser usado.
+
+O Product Owner informou que executara pessoalmente os testes locais. A reuniao individual com automacao ativa descrita em [FB-005](../feedback.md) e um cenario futuro de validacao do fluxo de reuniao (BL-PILOT-005); ela depende de REQ-MEETING-003 estar implementado e nao faz parte dos cenarios de autenticacao API-01 a API-22.
 
 | ID | Resultado | Evidencia/impedimento |
 | --- | --- | --- |

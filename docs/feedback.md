@@ -14,6 +14,32 @@ Feedback e requisitos informados:
 
 Acao: registrados nos requisitos, historias, regras de negocio e backlog. Detalhes de protecao contra tentativas e reenvios excessivos ainda precisam ser definidos.
 
+## FB-005 - Validacao local com reuniao individual e automacao ativa
+
+Origem: Product Owner, 02/12/2026.
+
+Feedback e requisito de validacao:
+
+- Os testes manuais serao executados pelo proprio Product Owner na maquina local.
+- O cenario futuro de produto e o usuario iniciar uma reuniao sozinho e manter a automacao ativada durante a reuniao.
+- Enquanto a sessao estiver ativa, a automacao deve analisar o conteudo que estiver sendo capturado e registrar anotacoes.
+- Ao terminar a reuniao, deve apresentar um detalhamento do que foi capturado/analisado, para revisao do usuario.
+- Este cenario ainda nao foi executado e depende de a funcionalidade de captura/anotacao estar implementada localmente.
+
+Acao: registrado como requisito e cenario de validacao do piloto em REQ-MEETING-003, HIS-MEETING-003 e BL-PILOT-005. Antes da implementacao, detalhar como a captura inicia/termina, quais fontes de audio/conteudo sao suportadas, como falhas de captura serao indicadas e quais avisos/controles de privacidade sao necessarios. Nao interpretar este feedback como autorizacao para gravacao invisivel ou em segundo plano fora da reuniao iniciada pelo usuario.
+
+## FB-006 - Acesso gerencial e distribuicao de atas
+
+Origem: Product Owner.
+
+Feedback e requisitos informados:
+
+- Gerente, Gestor, especialista e diretor devem ter acesso total aos recursos da propria equipe/tenant, sem acesso global a outros tenants.
+- Esses usuarios podem escolher os destinatarios e distribuir atas/minutas quantas vezes forem necessarias, sem limite funcional de reenvios.
+- Cada envio deve ser registrado.
+
+Acao: registrado em REQ-MINUTES-005, HIS-MINUTES-005, regras de negocio e backlog. Antes do desenvolvimento, definir como esses cargos correspondem aos papeis/permissoes do sistema e detalhar o escopo dos destinatarios e o canal de distribuicao. A regra nao esta confirmada como implementada.
+
 ## FB-001 - Seguranca da sessao
 
 Origem: validacao tecnica interna.

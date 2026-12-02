@@ -13,6 +13,8 @@ O que está funcional no código concentra-se em identidade/autenticação. Há 
 
 Reuniões, upload de transcrições, geração de atas com OpenAI, revisão e publicação não foram confirmados como implementados. O fluxo local de verificação de e-mail está no repositório, mas seus testes e validação em PostgreSQL/QA ainda não foram executados nesta sessão; veja as [evidências REQ-AUTH-008](./qa/req-auth-008-execution-evidence.md). Microsoft Entra ID continua pendente e fora do escopo desta entrega. O projeto ainda não tem evidência documental suficiente para afirmar que algum card está em produção.
 
+O Product Owner informou que executará pessoalmente os testes de REQ-AUTH-009 na máquina local. Também definiu como cenário futuro de validação iniciar uma reunião individual com a automação ativa, revisar as anotações e o detalhamento ao final; esse teste depende da implementação de REQ-MEETING-003 e ainda não foi realizado.
+
 ## Trabalho iniciado pelos agentes
 
 | Frente | Trabalho/evidência | Situação atual |
@@ -42,10 +44,10 @@ O backlog registra estes itens como pendentes ou aguardando decisão. Não há e
 | Prioridade | Cards | Trabalho pendente / gate |
 | --- | --- | --- |
 | P0 - Identidade | BL-AUTH-003, BL-AUTH-004, BL-AUTH-006; NXT-033 a NXT-035, NXT-037, NXT-038 | REQ-AUTH-008: decisões e fluxo local implementados no repositório, mas testes automatizados, migração PostgreSQL e QA Postman/SQL seguem pendentes. Entra ID continua independente e aguardando DEC-017. |
-| P0 - Acesso do piloto | BL-001; NXT-002, NXT-010, NXT-011 | Escolher a equipe piloto e implementar/testar autorização de reuniões, transcrições e atas para seus membros. |
+| P0 - Acesso do piloto | BL-001, BL-021; NXT-002, NXT-010, NXT-011 | Escolher a equipe piloto e implementar/testar autorização de reuniões, transcrições e atas por tenant. BL-021 tambem depende da matriz aprovada de cargos/permissoes e do detalhamento do canal e destinatarios de distribuicao. |
 | P0 - Reuniões e arquivos | BL-002, BL-003; NXT-003, NXT-013 a NXT-016 | Definir contratos e regras; criar reuniões/participantes e upload privado no Blob Storage, com metadados e validação. |
 | P0 - Geração e revisão | BL-004 a BL-006; NXT-005, NXT-006, NXT-018, NXT-020, NXT-021, NXT-024 a NXT-027 | Integrar OpenAI no monólito da Fase 1; validar saída/evidências; criar rascunho revisável, versionamento, aprovação humana e exportação acordada. |
-| P0 - QA e piloto | BL-QA-001 a BL-QA-005; BL-PILOT-001 a BL-PILOT-004 | Fechar decisões de segurança, validar em PostgreSQL real, definir equipe/linha de base, fazer regressão e executar o piloto com critérios de saída aprovados. |
+| P0 - QA e piloto | BL-QA-001 a BL-QA-005; BL-PILOT-001 a BL-PILOT-005 | Fechar decisões de segurança, validar REQ-AUTH-009 localmente pelo Product Owner, validar em PostgreSQL real, definir equipe/linha de base e executar o cenário de reunião individual somente após REQ-MEETING-003 estar implementado. |
 | P1 - Operação do MVP | BL-008; NXT-008, NXT-012, NXT-028 | Completar observabilidade mínima, correlação e suporte operacional sem antecipar auditoria completa ou arquitetura distribuída. |
 
 ## Demandas futuras por fase

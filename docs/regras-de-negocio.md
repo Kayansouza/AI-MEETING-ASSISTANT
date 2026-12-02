@@ -42,6 +42,8 @@
 2. `ADMIN` acessa recursos administrativos.
 3. `MANAGER` acessa recursos gerenciais.
 4. `USER` possui apenas permissões concedidas por casos de uso.
+5. Os cargos Gerente, Gestor, especialista e diretor devem ter acesso total aos recursos e operacoes de negocio dentro da propria equipe/tenant, sem acesso a outros tenants ou a administracao global do sistema.
+6. O mapeamento desses cargos para os papeis e permissoes atuais (`ADMIN`, `MANAGER`, `USER`) ainda nao foi definido; nao presumir equivalencia antes da aprovacao do modelo de acesso.
 
 ## Tenant
 
@@ -59,6 +61,8 @@
 5. Versoes aprovadas nao devem ser sobrescritas.
 6. Dados de transcricao nao podem aparecer em logs normais.
 7. Prompts, modelo e resultado devem manter proveniencia suficiente.
+8. Usuarios com as permissoes gerenciais aprovadas podem escolher destinatarios e distribuir uma ata/minuta repetidamente, sem limite funcional de reenvios.
+9. Cada envio de ata/minuta deve gerar um registro rastreavel; o escopo dos destinatarios e o canal de distribuicao ainda precisam ser definidos.
 
 ## Processamento
 

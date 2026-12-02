@@ -20,7 +20,7 @@
 | --- | --- | --- | --- |
 | BL-AUTH-002 | Exigencia de e-mail corporativo e politica de senha | Concluido | Cadastro/login restritos ao dominio exato `telefonica.com`; senha validada sem truncamento |
 | BL-AUTH-003 | Verificacao de e-mail antes do acesso | Implementacao no repositorio; validacao pendente | Executar testes automatizados e verificar migracao/locking em PostgreSQL; Entra ID permanece fora deste escopo |
-| BL-AUTH-004 | Teste de cadastro e verificacao | Planejado | Executar cenarios Postman/SQL de REQ-AUTH-009 em QA isolado sem consultar segredos |
+| BL-AUTH-004 | Teste de cadastro e verificacao | Planejado pelo Product Owner | Executar pessoalmente os cenarios Postman/SQL de REQ-AUTH-009 na maquina local, sem consultar segredos |
 | BL-AUTH-005 | Limite maximo de senha compatível com BCrypt | Concluido | Rejeitar acima de 72 bytes UTF-8 no cadastro e impedir comparacao truncada no login |
 | BL-001 | Autorizacao da equipe piloto | Nao iniciado | Restringir reuniões e transcrições aos membros autorizados da única equipe piloto; validar antes do uso |
 | BL-AUTH-006 | Integrar Microsoft Entra ID | Nao iniciado | Resolver DEC-017 e NXT-038; integrar login corporativo mantendo regras de domínio e acesso aprovadas |
@@ -29,6 +29,8 @@
 | BL-004 | Geracao de rascunho com OpenAI no MVP | Nao iniciado | Definir contrato e validação; processar sem microserviços, Service Bus ou múltiplos workers |
 | BL-005 | Validacao estruturada da resposta da IA | Nao iniciado | Definir schema e limites de confiabilidade |
 | BL-006 | Revisao e versionamento de atas | Nao iniciado | Definir entidade, transicoes e criterios de aprovacao |
+| BL-020 | Capturar e analisar reuniao individual com automacao ativa | Requisito informado; especificacao pendente | Definir fonte e controle de captura, estados da sessao, anotacoes, detalhamento final, falhas e controles de privacidade para REQ-MEETING-003 |
+| BL-021 | Acesso gerencial no tenant e distribuicao de atas | Requisito informado; detalhamento pendente | Aprovar matriz de cargos para papeis/permissoes, escopo dos destinatarios, canal e regra para rascunhos; depois implementar acesso restrito ao tenant e registro append-only de cada envio para REQ-MINUTES-005 |
 | BL-QA-001 | Cobrir desativacao e alteracao de papel com JWT ja emitido | Aguardando decisao | Definir janela de revogacao e testar token preexistente apos desativacao/rebaixamento |
 | BL-QA-002 | Testar concorrencia de refresh em PostgreSQL | Nao iniciado | Cobrir duas renovacoes simultaneas, replay da familia, locks, deadlocks e tokens descendentes |
 | BL-QA-003 | Adicionar integracao automatizada com PostgreSQL real | Nao iniciado | Executar migracoes e testes de concorrencia/locking em PostgreSQL no CI ou Testcontainers |
@@ -36,6 +38,7 @@
 | BL-PILOT-002 | Implementar fluxo fim a fim para piloto | Nao iniciado | Reuniao, upload, processamento, rascunho, revisao, aprovacao e exportacao controlada |
 | BL-PILOT-003 | Preparar operacao assistida do piloto | Nao iniciado | Definir suporte, monitoramento, treinamento, feedback e contingencia |
 | BL-PILOT-004 | Avaliar gate de expansao | Nao iniciado | Comparar resultados com metas e deliberar expandir, corrigir, estender ou parar |
+| BL-PILOT-005 | Validar reuniao individual com automacao ativa localmente | Planejado pelo Product Owner | Depois de BL-020 implementado, o Product Owner inicia uma reuniao sozinho, ativa a automacao durante a sessao e revisa as anotacoes/detalhamento; registrar falhas e feedback sem afirmar teste concluido antes da execucao |
 
 ## P1 - Operacao e seguranca
 
@@ -72,7 +75,7 @@
 
 | Faixa | Itens relacionados | Estado |
 | --- | --- | --- |
-| Fase 1 - MVP | BL-AUTH-003, BL-AUTH-004, BL-AUTH-006, BL-001 a BL-006, BL-QA-001 a BL-QA-005, BL-PILOT-001 a BL-PILOT-004 | Em andamento; piloto de uma equipe |
+| Fase 1 - MVP | BL-AUTH-003, BL-AUTH-004, BL-AUTH-006, BL-001 a BL-006, BL-020 a BL-021, BL-QA-001 a BL-QA-005, BL-PILOT-001 a BL-PILOT-005 | Em andamento; piloto de uma equipe |
 | Fase 2 - Escala interna | BL-015, BL-007, BL-010, BL-018, BL-019 | Futuro; Service Bus, múltiplos workers, auditoria completa e Teams |
 | Fase 3 - Produto SaaS | BL-012, BL-016, BL-009 | Futuro; pgvector, Redis, API Management, billing, planos e quotas |
 | Fase 4 - Enterprise | BL-013, BL-017 | Futuro; RLS, banco dedicado, Azure OpenAI, LGPD e retenção configurável |
@@ -82,4 +85,4 @@
 | Geração por IA | NXT-018 a NXT-023 | Planejado |
 | Revisão, aprovação e exportação | NXT-024 a NXT-027 | Planejado |
 | Operação e evolução | NXT-028 a NXT-032 | Planejado |
-| Preparação e avaliação do piloto | BL-PILOT-001 a BL-PILOT-004 | Proposto; sujeito a aprovação |
+| Preparação e avaliação do piloto | BL-PILOT-001 a BL-PILOT-005 | Proposto; o Product Owner fará a validação local da reunião individual após a funcionalidade ser implementada |

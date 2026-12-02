@@ -147,3 +147,14 @@ A Fase 1 comeca com uma unica equipe piloto. A expansao depende dos gates regist
 Status: Tecnologia indicada; desenho de identidade pendente.
 
 Microsoft Entra ID integra o escopo da Fase 1, mas ainda e necessario decidir como ele substitui ou coexiste com login local, senha e verificacao por codigo de e-mail. A integracao nao esta confirmada como implementada no repositorio.
+
+## DEC-018 - Acesso gerencial e distribuicao de atas no tenant
+
+Status: Direcao de produto informada; modelo de papeis e detalhes de distribuicao pendentes.
+
+- Gerente, Gestor, especialista e diretor devem ter acesso total aos recursos de negocio da propria equipe/tenant, sem acesso global a outros tenants ou a administracao global do sistema.
+- Esses usuarios podem escolher destinatarios e distribuir atas/minutas quantas vezes forem necessarias, sem limite funcional de reenvios.
+- Cada envio deve ser registrado, sem substituir o historico anterior.
+- Ainda precisam ser definidos o mapeamento dos cargos para os papeis/permissoes atuais, o escopo dos destinatarios, o canal de distribuicao e se rascunhos podem ser enviados.
+
+Esta decisao nao confirma implementacao. O desenvolvimento depende da aprovacao dos detalhes pendentes e deve respeitar o escopo da Fase 1.
